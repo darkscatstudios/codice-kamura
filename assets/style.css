@@ -404,6 +404,12 @@ details.set .sum-meta { color: var(--mut); font-size: .82rem; margin-left: auto;
 footer { border-top: 1px solid var(--line); padding: 30px 0 46px; color: var(--mut); font-size: .88rem; }
 footer .wrap { display: grid; gap: 14px; }
 footer .credit { color: var(--ink); }
+.made-by { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; color: var(--ink); font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 1.04rem; letter-spacing: .01em; }
+.made-by .seal-mini { display: grid; place-items: center; width: 26px; height: 26px; flex: none; background: var(--red); color: #fff; border-radius: 4px; font-size: .8rem; line-height: 1; }
+.made-by em { color: var(--mut); font: 600 .68em/1 "Alegreya Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; font-style: normal; vertical-align: 2px; }
+.made-by a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted color-mix(in srgb, var(--gold) 65%, transparent); }
+.made-by a:hover { color: var(--red); border-bottom-color: currentColor; }
+.made-by .made-note { color: var(--mut); font: 400 .84em/1.5 "Alegreya Sans", sans-serif; }
 .empty { text-align: center; color: var(--mut); padding: 60px 20px; border: 1px dashed var(--line-2); border-radius: var(--radius); }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--mut); font-size: .82rem; margin-top: 10px; }
 .legend i { font-style: normal; display: inline-flex; align-items: center; gap: 5px; }

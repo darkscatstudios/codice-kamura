@@ -421,6 +421,12 @@ details.set .sum-meta { color: var(--mut); font-size: .82rem; margin-left: auto;
 footer { border-top: 1px solid var(--line); padding: 30px 0 46px; color: var(--mut); font-size: .88rem; }
 footer .wrap { display: grid; gap: 14px; }
 footer .credit { color: var(--ink); }
+.made-by { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; color: var(--ink); font-family: "Shippori Mincho", serif; font-weight: 700; font-size: 1.04rem; letter-spacing: .01em; }
+.made-by .seal-mini { display: grid; place-items: center; width: 26px; height: 26px; flex: none; background: var(--red); color: #fff; border-radius: 4px; font-size: .8rem; line-height: 1; }
+.made-by em { color: var(--mut); font: 600 .68em/1 "Alegreya Sans", sans-serif; letter-spacing: .14em; text-transform: uppercase; font-style: normal; vertical-align: 2px; }
+.made-by a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted color-mix(in srgb, var(--gold) 65%, transparent); }
+.made-by a:hover { color: var(--red); border-bottom-color: currentColor; }
+.made-by .made-note { color: var(--mut); font: 400 .84em/1.5 "Alegreya Sans", sans-serif; }
 .empty { text-align: center; color: var(--mut); padding: 60px 20px; border: 1px dashed var(--line-2); border-radius: var(--radius); }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--mut); font-size: .82rem; margin-top: 10px; }
 .legend i { font-style: normal; display: inline-flex; align-items: center; gap: 5px; }
@@ -511,12 +517,17 @@ dialog#lightbox p { text-align: center; color: #eee; font-family: "Shippori Minc
 
 <footer>
   <div class="wrap">
+    <p class="made-by">
+      <span class="seal-mini" aria-hidden="true">作</span>
+      <span>Hecha <em>by</em> <a href="https://github.com/darkscatstudios" target="_blank" rel="noopener">darkscatstudios</a></span>
+      <span class="made-note">· Obra de aficionado, no oficial y sin ánimo de lucro</span>
+    </p>
     <p class="credit"><b>Créditos de las imágenes: © Capcom Co., Ltd.</b> Todos los monstruos, iconos y nombres de
     <em>Monster Hunter Rise: Sunbreak</em> son propiedad de Capcom. Iconos obtenidos de
     <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>.
     Fondo: ilustración de carga de <em>Monster Hunter Rise</em>, © Capcom.</p>
-    <p>Obra de aficionado, no oficial y sin ánimo de lucro · Datos del códice: versión 16.0.0 ·
-    Monster Hunter® es una marca registrada de Capcom Co., Ltd.</p>
+    <p>Datos del códice: versión 16.0.0 · Monster Hunter® es una marca registrada de Capcom Co., Ltd. ·
+    <a href="https://github.com/darkscatstudios/codice-kamura" target="_blank" rel="noopener">Código en GitHub</a></p>
   </div>
 </footer>
 

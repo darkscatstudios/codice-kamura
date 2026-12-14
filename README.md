@@ -46,6 +46,7 @@ copiarlo en la vista HTML de la página. Para ver el resultado sin publicar, abr
 
 ## Créditos y licencias
 
+- **Autoría:** página hecha **by darkscatstudios**, obra de aficionado sin ánimo de lucro.
 - **Imágenes:** iconos de monstruos © **Capcom Co., Ltd.**, obtenidos de
   [Kiranico](https://mhrise.kiranico.com/es/data/monsters?view=lg) y guardados en local.
 - **Fondo:** ilustración de carga de *Monster Hunter Rise* © **Capcom Co., Ltd.**, guardada en `img/background.webp`.
