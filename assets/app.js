@@ -1,0 +1,1181 @@
+/* =========================================================================
+   Códice de Kamura — aplicación
+   Monster Hunter Rise: Sunbreak · datos del códice + iconos de Kiranico
+   ========================================================================= */
+(() => {
+  "use strict";
+
+  const D = window.CODEX;
+  if (!D) { document.body.innerHTML = "<p style='padding:40px'>Faltan los datos del códice.</p>"; return; }
+
+  /* ------------------------------------------------------------ helpers */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const norm = (s) => (s || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PART = ["Cabeza", "Torso", "Brazos", "Cintura", "Piernas"];
+  const EL = ["fuego", "agua", "rayo", "hielo", "dragón"];
+  const EL_CAP = { fuego: "Fuego", agua: "Agua", rayo: "Rayo", hielo: "Hielo", "dragón": "Dragón" };
+  const pad = (n) => String(n).padStart(2, "0");
+  const store = {
+    get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+
+  /* --------------------------------------------------- arte de respaldo */
+  const ART = {
+    "Wyvern pájaro": "M9 33C14 16 27 12 33 16L43 19 33 22C35 32 25 37 17 34L8 41M28 18h1",
+    "Wyvern volador": "M24 40V22M24 24C18 9 10 8 4 14Q11 16 11 23Q17 20 18 29Q22 26 24 32M24 24C30 9 38 8 44 14Q37 16 37 23Q31 20 30 29Q26 26 24 32",
+    "Wyvern bruto": "M6 22Q18 8 42 17L36 23 32 20 28 26 24 21 20 26 15 23M15 23Q17 35 40 32L33 39Q14 42 6 22M17 16h2",
+    "Wyvern con colmillos": "M8 14Q24 6 40 14M12 15Q13 30 18 40Q22 28 20 14M36 15Q35 30 30 40Q26 28 28 14",
+    "Bestia de colmillos": "M14 38C8 30 14 24 24 24S40 30 34 38Q29 34 24 38Q19 34 14 38M9 22l3-9M19 17l1-10M29 17l-1-10M39 22l-3-9",
+    "Dragón anciano": "M24 42Q10 30 16 18Q9 16 7 6Q17 8 21 15H27Q31 8 41 6Q39 16 32 18Q38 30 24 42M19 25l3 2M29 25l-3 2",
+    "Leviatán": "M6 36Q14 44 20 32T32 22Q42 20 40 11Q34 5 28 11L36 14M14 30l1-7M24 22l-2-7",
+    "Wyvern nadador": "M5 26Q18 10 34 24L44 16V36L34 28Q18 42 5 26M18 17l8-9 3 12M13 23h2",
+    "Pez": "M6 24Q18 12 34 24L43 17V31L34 24Q18 36 6 24M13 22h2",
+    "Carapaceo": "M11 31Q12 15 24 15T37 31ZM11 31l-6 8M18 31l-3 10M30 31l3 10M37 31l6 8M14 19Q2 18 7 8L13 13M34 19Q46 18 41 8L35 13",
+    "Temnocerano": "M24 17a8 9 0 1 0 .1 0M20 22L11 13 5 19M19 27L6 26 4 34M20 32L12 37V44M28 22L37 13 43 19M29 27L42 26 44 34M28 32L36 37V44",
+    "Anfibio": "M7 29Q8 17 17 17Q18 9 23 15H27Q30 9 32 17Q41 18 41 29Q24 44 7 29M10 29Q24 35 38 29M18 17h1M30 17h1",
+    "Herbívoro": "M14 16Q4 14 6 5Q10 12 18 12M34 16Q44 14 42 5Q38 12 30 12M15 14Q24 8 33 14L28 39Q24 43 20 39ZM19 23h2M27 23h2",
+    "Neóptero": "M24 14V40M24 20Q8 4 5 18Q6 28 24 24M24 20Q40 4 43 18Q42 28 24 24M24 27Q10 30 13 39Q20 40 24 30Q28 40 35 39Q38 30 24 27M22 13l-6-7M26 13l6-7",
+    "Lyniano": "M15 33Q24 20 33 33Q36 42 24 38Q12 42 15 33M10 24v1M18 15v1M30 15v1M38 24v1",
+    "Draco alado": "M4 18Q14 12 24 26Q34 12 44 18Q34 20 32 30L24 26 16 30Q14 20 4 18M24 26v12",
+    "Wyvern serpiente": "M10 41C40 42 40 29 24 27S8 14 24 9Q34 6 40 13L32 16L39 21M30 11h1",
+  };
+  const fallbackSVG = (t) =>
+    `<svg class="fallback" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="${ART[t] || "M36 12A17 17 0 1 0 41 27"}"/></svg>`;
+  const iconTag = (m, cls = "") =>
+    m.icon
+      ? `<img class="${cls}" src="${esc(m.icon)}" alt="Icono de ${esc(m.n)}" width="256" height="256" decoding="async" onerror="this.style.visibility='hidden'">`
+      : fallbackSVG(m.t);
+
+  /* ------------------------------------------------------------ catálogo */
+  const TYPES = [...new Set(D.m.map((m) => m.t))].sort((a, b) => a.localeCompare(b, "es"));
+  const WEAK_ORDER = ["fuego", "agua", "rayo", "hielo", "dragón", "veneno", "parálisis", "sueño", "nitro", "plaga", "sangrado"];
+  const ALL_STATUS = [...new Set(D.m.flatMap((m) => m.w.split(",").map((s) => s.trim()).filter(Boolean)))];
+  const STATUSES = [...WEAK_ORDER.filter((x) => ALL_STATUS.includes(x)), ...ALL_STATUS.filter((x) => !WEAK_ORDER.includes(x))];
+  const monBySlug = new Map();
+  D.m.forEach((m) => { m.slug = norm(m.n).replace(/[^a-z0-9]+/g, "-"); monBySlug.set(m.slug, m); });
+  const isLarge = (m) => m.l === 1;
+  const isElder = (m) => /dragón anciano|demi elder|semi-anciano/i.test(m.t);
+  const statusSlug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-");
+
+  const weaponTotal = D.w.reduce((s, w) => s + w.l.length, 0);
+  // la fuente contiene filas vacías (conjuntos y piezas sin nombre): no son contenido real
+  const SETS = D.a.map((a, i) => ({ a, i })).filter(({ a }) => a.n && a.n.trim());
+  const pieceList = (a) => a.p.map((p, j) => ({ p, j })).filter(({ p }) => p[0] && p[0].trim());
+  const armorPieceCount = SETS.reduce((s, { a }) => s + pieceList(a).length, 0);
+  const rarityOf = (w) => w.d[0][1];
+  const statOf = (w, key) => { const f = w.d.find((x) => x[0] === key); return f ? f[1] : ""; };
+
+  /* ------------------------------------------- datos derivados de armas */
+  const ELEMENT_KEYS = ["fuego", "agua", "rayo", "hielo", "dragon"];
+  const ELEMENT_SKILL = { fuego: "Ataque de fuego", agua: "Ataque de agua", rayo: "Ataque de rayo", hielo: "Ataque de hielo", dragon: "Ataque de draco" };
+  const ELEMENTAL_CLASSES = ["Espadas dobles", "Espada y escudo", "Arco", "Hacha cargada", "Glaive insecto"];
+  const RAW_CLASSES = ["Gran espada", "Martillo", "Espada larga", "Hacha espada", "Lanza"];
+  const RANGED_NAMES = ["Ballesta ligera", "Ballesta pesada", "Arco"];
+  const WCLASS_BY_NAME = new Map(D.w.map((w, i) => [w.n, i]));
+  const WCLASS = (name) => (WCLASS_BY_NAME.has(name) ? WCLASS_BY_NAME.get(name) : -1);
+
+  function parseWeapon(w) {
+    const elementRaw = String(statOf(w, "Elemento") || "");
+    const elements = elementRaw.split(",").map((s) => s.trim()).filter(Boolean).map((part) => {
+      const bits = part.split(/\s+/);
+      return { key: norm(bits[0] || ""), label: bits[0] || "", value: Number(bits[1] || 0) || 0 };
+    });
+    return {
+      rarity: Number(statOf(w, "Rareza") || 0),
+      attack: Number(statOf(w, "Ataque") || 0),
+      affinity: Number(String(statOf(w, "Afinidad") || "0").replace("%", "")) || 0,
+      elementRaw, elements,
+      defBonus: Number(statOf(w, "Bonus de defensa") || 0),
+      slots: String(statOf(w, "Ranuras") || ""),
+    };
+  }
+  const MAXR_CACHE = new Map();
+  function maxRarityWeaponList(ci) {
+    if (MAXR_CACHE.has(ci)) return MAXR_CACHE.get(ci);
+    const W = D.w[ci];
+    const maxR = Math.max(0, ...W.l.map((w) => Number(rarityOf(w) || 0)));
+    const list = W.l.map((w, i) => ({ i, w, ...parseWeapon(w) })).filter((x) => x.rarity === maxR);
+    const packed = { maxR, list };
+    MAXR_CACHE.set(ci, packed);
+    return packed;
+  }
+
+  function monsterWeakness(m) {
+    const tokens = m.w.split(",").map((s) => s.trim()).filter(Boolean);
+    const keys = [...new Set(tokens.map(norm))];
+    return {
+      tokens,
+      elements: keys.filter((k) => ELEMENT_KEYS.includes(k)),
+      statuses: keys.filter((k) => !ELEMENT_KEYS.includes(k)),
+    };
+  }
+  const elementWeakValue = (info, weakElements) =>
+    info.elements.reduce((s, e) => s + (weakElements.includes(e.key) ? e.value : 0), 0);
+  const weaponScore = (info, weakElements, focus) => {
+    const ew = elementWeakValue(info, weakElements);
+    return focus === "elemental"
+      ? info.attack + info.affinity * 0.65 + ew * 1.6
+      : info.attack + info.affinity * 0.8 + ew * 0.4;
+  };
+  function weaponChoices(ci, m, focus) {
+    if (ci == null || ci < 0 || !D.w[ci]) return [];
+    const weak = monsterWeakness(m).elements;
+    const { list } = maxRarityWeaponList(ci);
+    let arr = list;
+    if (focus === "elemental") arr = arr.filter((x) => elementWeakValue(x, weak) > 0);
+    if (!arr.length) return [];
+    return [...arr].sort((a, b) =>
+      weaponScore(b, weak, focus) - weaponScore(a, weak, focus) || b.attack - a.attack || a.i - b.i);
+  }
+
+  /* ----------------------------------------- datos derivados de armaduras */
+  const ARMOR_INFO = SETS.map(({ a, i }) => {
+    const skills = new Map();
+    let def = 0, pieces = 0;
+    pieceList(a).forEach(({ p }) => {
+      pieces++;
+      def += Number(p[1] || 0);
+      String(p[4] || "").split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => {
+        const cut = s.lastIndexOf(" ");
+        if (cut < 0) return;
+        const name = s.slice(0, cut).trim();
+        const lvl = Number(s.slice(cut + 1));
+        if (name && Number.isFinite(lvl)) skills.set(name, (skills.get(name) || 0) + lvl);
+      });
+    });
+    return { a, i, def, pieces, skills };
+  });
+  const ALL_ARMOR_SKILLS = new Set(ARMOR_INFO.flatMap((x) => [...x.skills.keys()]));
+
+  const BUILD_RAW = {
+    "Punto débil": 6, "Ojo crítico": 6, "Potenciador crítico": 6, "Ataque": 5,
+    "Contraataque": 4, "Resentimiento": 3, "Poder latente": 3, "Coalescencia": 3,
+    "Filoescama afilada": 3, "Artesanía": 2, "Filo de cuchilla": 2, "Afilado rápido": 1,
+    "Bendición divina": 2, "Intervalo evasivo": 2, "Pugna": 3, "Afín de sangre": 2,
+    "Frenético": 2, "Adrenalina": 2,
+  };
+  const BUILD_ELEMENT = {
+    ...BUILD_RAW, "Elemento crítico": 6, "Aprovechar elemento": 6, "Ráfaga": 5,
+    "Constitución": 3, "Gasto resistencia": 2,
+  };
+  const CLASS_EXTRAS = {
+    "Gran espada": { "Tiempo de carga": 3, "Desenfunde veloz": 2 },
+    "Espada larga": { "Desenfunde veloz": 4 },
+    "Martillo": { "Tiempo de carga": 3, "Aturdir": 3 },
+    "Lanza": { "Guardia mejorada": 3, "Bloqueo agresivo": 3 },
+    "Lanza pistola": { "Artillería": 4, "Guardia mejorada": 2, "Bloqueo agresivo": 2, "Recarga": 2 },
+    "Hacha cargada": { "Tiempo de carga": 2, "Artillería": 2, "Guardia mejorada": 2 },
+    "Cornamusa": { "Músico": 5, "Aturdir": 3 },
+    "Arco": { "Tiempo de carga": 3, "Tiro extra": 3, "Balística": 2, "Normal/salva+": 2, "Abanico+": 2, "Tiro especial": 2 },
+    "Ballesta ligera": { "Balística": 3, "Recarga": 2, "Tiro extra": 2, "Tiro especial": 2, "Normal/salva+": 2, "Abanico+": 2, "Perforante+": 2, "Artillería": 2, "Munición+": 1 },
+    "Ballesta pesada": { "Balística": 3, "Recarga": 2, "Tiro extra": 2, "Tiro especial": 2, "Normal/salva+": 2, "Abanico+": 2, "Perforante+": 2, "Artillería": 2, "Munición+": 1, "Guardia mejorada": 2 },
+    "Espadas dobles": { "Constitución": 3, "Gasto resistencia": 2 },
+    "Glaive insecto": { "Maestro de cargas": 2, "Aturdir": 2 },
+  };
+  const SIGNATURE_FILTERS = {
+    "Arco": ["Tiempo de carga", "Tiro extra", "Balística", "Normal/salva+", "Abanico+", "Tiro especial"],
+    "Ballesta ligera": ["Balística", "Recarga", "Tiro extra", "Tiro especial", "Normal/salva+", "Abanico+", "Perforante+", "Artillería"],
+    "Ballesta pesada": ["Balística", "Recarga", "Tiro extra", "Tiro especial", "Normal/salva+", "Abanico+", "Perforante+", "Artillería", "Guardia mejorada"],
+    "Lanza": ["Guardia mejorada", "Bloqueo agresivo"],
+    "Lanza pistola": ["Artillería", "Recarga", "Guardia mejorada", "Bloqueo agresivo"],
+  };
+
+  /* -------------------------------------------------------- navegación */
+  const VIEWS = ["bestiario", "caza", "armas", "armaduras", "equipo", "estadisticas", "galeria", "creditos"];
+  const TITLES = {
+    bestiario: "Bestiario", caza: "Guía de caza", armas: "Árboles de armas", armaduras: "Armería",
+    equipo: "Mi equipo", estadisticas: "Estadísticas", galeria: "Galería", creditos: "Créditos",
+  };
+  function go(view, opts = {}) {
+    const v = VIEWS.includes(view) ? view : "bestiario";
+    $$(".view").forEach((el) => el.classList.toggle("active", el.id === "v-" + v));
+    $$(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.view === v)));
+    document.title = TITLES[v] + " · Códice de Kamura";
+    if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
+    window.scrollTo({ top: 0, behavior: opts.smooth ? "smooth" : "auto" });
+    RENDER[v]();
+  }
+
+  const RENDER = {};
+
+  /* ======================================================================
+     BESTIARIO
+     ====================================================================== */
+  RENDER.bestiario = () => {
+    const v = $("#v-bestiario");
+    if (v.dataset.ready) return;
+    v.dataset.ready = "1";
+    v.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">獣図鑑</span><h2>Bestiario de Kamura</h2></div>
+        <p>Los ${D.m.length} monstruos de <em>Rise</em> y <em>Sunbreak</em>: ${D.m.filter(isLarge).length} grandes y
+        ${D.m.filter((m) => !isLarge(m)).length} pequeños. Filtra por especie, tamaño o debilidad y toca una ficha para ver el detalle.</p>
+      </div>
+      <div class="panel filters" role="search">
+        <label class="grow">Buscar monstruo
+          <input id="b-q" type="search" placeholder="Aknosom, Almudron, Tigrex…" autocomplete="off" spellcheck="false">
+        </label>
+        <label>Tamaño
+          <select id="b-size"><option value="">Todos</option><option value="1">Grandes</option><option value="0">Pequeños</option></select>
+        </label>
+        <label>Especie
+          <select id="b-type"><option value="">Todas</option>${TYPES.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("")}</select>
+        </label>
+        <label>Debilidad
+          <select id="b-weak"><option value="">Cualquiera</option>${STATUSES.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select>
+        </label>
+        <label>Elemento que inflige
+          <select id="b-el"><option value="">Cualquiera</option>${EL.map((e) => `<option value="${e}">${EL_CAP[e]}</option>`).join("")}</select>
+        </label>
+        <label>Ordenar por
+          <select id="b-sort"><option value="name">Nombre</option><option value="type">Especie</option><option value="size">Tamaño</option></select>
+        </label>
+        <button class="btn ghost clear" id="b-clear" type="button">Limpiar</button>
+      </div>
+      <p class="count" id="b-count" aria-live="polite"></p>
+      <div class="monster-grid" id="b-grid"></div>`;
+    const q = $("#b-q"), size = $("#b-size"), type = $("#b-type"), weak = $("#b-weak"), el = $("#b-el"), sort = $("#b-sort");
+    const state = { q: "", size: "", type: "", weak: "", el: "", sort: "name" };
+    const draw = () => {
+      let list = D.m.filter((m) => {
+        if (state.q && !norm(m.n + " " + (m.en || "") + " " + m.t).includes(norm(state.q))) return false;
+        if (state.size && String(m.l) !== state.size) return false;
+        if (state.type && m.t !== state.type) return false;
+        if (state.weak && !m.w.split(",").map((s) => s.trim()).includes(state.weak)) return false;
+        if (state.el && norm(m.e).split(",").map((s) => s.trim()).indexOf(state.el) < 0) return false;
+        return true;
+      });
+      list.sort((a, b) =>
+        state.sort === "type" ? (a.t.localeCompare(b.t, "es") || a.n.localeCompare(b.n, "es"))
+          : state.sort === "size" ? (b.l - a.l || a.n.localeCompare(b.n, "es"))
+            : a.n.localeCompare(b.n, "es"));
+      $("#b-count").innerHTML = `<b>${list.length}</b> monstruo${list.length === 1 ? "" : "s"} · <b>${list.filter(isLarge).length}</b> grandes · <b>${list.filter((m) => !isLarge(m)).length}</b> pequeños`;
+      $("#b-grid").innerHTML = list.length ? list.map((m) => `
+        <button class="mcard" data-slug="${m.slug}" type="button" aria-label="Ver ${esc(m.n)}">
+          <div class="art">${iconTag(m)}
+            <span class="badge ${isElder(m) ? "elder" : isLarge(m) ? "" : "small"}">${isElder(m) ? "Anc." : isLarge(m) ? "Grande" : "Pequeño"}</span>
+          </div>
+          <div class="body">
+            <span class="name">${esc(m.n)}</span>
+            <span class="kind">${esc(m.t)}</span>
+            <span class="chips weak">${m.w.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 3).map((s) => `<span class="chip el el-${statusSlug(s)}">${esc(s)}</span>`).join("") || '<span class="chip">sin debilidades</span>'}</span>
+          </div>
+        </button>`).join("") : `<div class="empty">Ningún monstruo coincide con los filtros.</div>`;
+    };
+    const sync = () => { state.q = q.value.trim(); state.size = size.value; state.type = type.value; state.weak = weak.value; state.el = el.value; state.sort = sort.value; draw(); };
+    [q, size, type, weak, el, sort].forEach((n) => n.addEventListener("input", sync));
+    $("#b-clear").addEventListener("click", () => { q.value = size.value = type.value = weak.value = el.value = ""; sort.value = "name"; sync(); q.focus(); });
+    $("#b-grid").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-slug]");
+      if (b) openMonster(b.dataset.slug);
+    });
+    draw();
+  };
+
+  function openMonster(slug) {
+    const m = monBySlug.get(slug);
+    if (!m) return;
+    const body = `
+      <button class="btn solid close" data-close aria-label="Cerrar ficha">✕</button>
+      <div class="mhead">
+        ${m.icon ? `<img src="${esc(m.icon)}" alt="Icono de ${esc(m.n)}">` : `<div>${fallbackSVG(m.t)}</div>`}
+        <div>
+          <span class="chip ${isElder(m) ? "el" : ""}" style="margin-bottom:6px">${isElder(m) ? "Dragón anciano" : isLarge(m) ? "Monstruo grande" : "Monstruo pequeño"}</span>
+          <h3>${esc(m.n)}</h3>
+          <div class="kind">${esc(m.t)}${m.en && norm(m.en) !== norm(m.n) ? ` · <span lang="en">${esc(m.en)}</span>` : ""}</div>
+          <div class="kind" style="font-size:.72rem;margin-top:4px">Icono: © Capcom · vía Kiranico</div>
+        </div>
+      </div>
+      <div class="mbody">
+        <div class="stats">
+          <div class="stat"><span class="k">Tamaño</span><span class="v">${isLarge(m) ? "Grande" : "Pequeño"}</span></div>
+          <div class="stat"><span class="k">Especie</span><span class="v">${esc(m.t)}</span></div>
+        </div>
+        <div class="rows">
+          <div class="row"><span class="k">Débil a</span><span>${m.w.split(",").map((s) => s.trim()).filter(Boolean).map((s) => `<span class="chip el el-${statusSlug(s)}">${esc(s)}</span>`).join(" ") || "Sin datos"}</span></div>
+          <div class="row"><span class="k">Elemento que inflige</span><span>${esc(m.e || "Ninguno")}</span></div>
+          <div class="row"><span class="k">Estados que causa</span><span>${esc(m.a || "Ninguno")}</span></div>
+        </div>
+        <p class="note">Las debilidades, zonas y materiales cambian según el rango de la misión. Consulta la ficha de Kiranico para el desglose por rango y parte del cuerpo.</p>
+        <div class="filters" style="padding:0;margin:0">
+          ${m.kiranico ? `<a class="btn solid" href="${esc(m.kiranico)}" target="_blank" rel="noopener">Ficha en Kiranico ↗</a>` : ""}
+          <a class="btn" href="https://monsterhunter.fandom.com/es/wiki/Especial:Buscar?query=${encodeURIComponent(m.en || m.n)}" target="_blank" rel="noopener">Wiki ↗</a>
+          <button class="btn" data-open-guide="${m.slug}" type="button">Arma y build recomendadas</button>
+        </div>
+      </div>`;
+    openModal(body);
+    const guideBtn = modal.querySelector("[data-open-guide]");
+    if (guideBtn) {
+      guideBtn.addEventListener("click", () => {
+        modal.close();
+        guideChooseMonster(slug);
+        const gq = $("#g-q");
+        if (gq) gq.value = "";
+        go("caza", { smooth: true });
+      });
+    }
+  }
+
+  /* ======================================================================
+     GUÍA DE CAZA: mejor arma y build por monstruo
+     ====================================================================== */
+  let guideSel = null;
+  let guideClass = null;
+  let guideFocus = null;
+
+  function topGuidePicks(m) {
+    const picks = { elemental: null, raw: null, ranged: null };
+    for (const name of ELEMENTAL_CLASSES) {
+      const ci = WCLASS(name);
+      if (ci < 0) continue;
+      const list = weaponChoices(ci, m, "elemental");
+      if (list.length) { picks.elemental = { ci, focus: "elemental", list, top: list[0] }; break; }
+    }
+    for (const name of RAW_CLASSES) {
+      const ci = WCLASS(name);
+      if (ci < 0) continue;
+      const list = weaponChoices(ci, m, "raw");
+      if (list.length) { picks.raw = { ci, focus: "raw", list, top: list[0] }; break; }
+    }
+    const bow = WCLASS("Arco");
+    if (bow >= 0) {
+      const list = weaponChoices(bow, m, "elemental");
+      const dup = picks.elemental && picks.elemental.ci === bow && picks.elemental.top && picks.elemental.top.i === list[0]?.i;
+      if (list.length && !dup) picks.ranged = { ci: bow, focus: "elemental", list, top: list[0] };
+    }
+    if (!picks.ranged) {
+      for (const name of RANGED_NAMES) {
+        const ci = WCLASS(name);
+        if (ci < 0) continue;
+        const list = weaponChoices(ci, m, "raw");
+        if (list.length) { picks.ranged = { ci, focus: "raw", list, top: list[0] }; break; }
+      }
+    }
+    return picks;
+  }
+
+  function guideChooseMonster(slug) {
+    if (!monBySlug.has(slug)) return;
+    guideSel = slug;
+    const m = monBySlug.get(slug);
+    const picks = topGuidePicks(m);
+    const def = picks.elemental || picks.raw || picks.ranged;
+    if (def) { guideClass = def.ci; guideFocus = def.focus; }
+    else { guideClass = 0; guideFocus = "raw"; }
+    if (guideFocus === "elemental" && !weaponChoices(guideClass, m, "elemental").length) guideFocus = "raw";
+  }
+
+  function buildWeights(ci, focus, m, topInfo) {
+    const weights = { ...(focus === "elemental" ? BUILD_ELEMENT : BUILD_RAW) };
+    if (focus === "elemental" && topInfo) {
+      const weak = monsterWeakness(m).elements;
+      const matched = topInfo.elements.filter((e) => weak.includes(e.key)).sort((a, b) => b.value - a.value);
+      const el = matched[0] ? matched[0].key : (topInfo.elements[0] && topInfo.elements[0].key);
+      if (el && ELEMENT_SKILL[el]) weights[ELEMENT_SKILL[el]] = (weights[ELEMENT_SKILL[el]] || 0) + 12;
+    }
+    const extras = CLASS_EXTRAS[D.w[ci]?.n] || {};
+    Object.entries(extras).forEach(([k, w]) => { weights[k] = (weights[k] || 0) + w; });
+    return weights;
+  }
+
+  function armorBuilds(weights, className) {
+    const scoreOf = (x) => {
+      let score = 0;
+      x.skills.forEach((lvl, name) => { score += lvl * (weights[name] || 0); });
+      return score;
+    };
+    const sortFn = (a, b) => scoreOf(b) - scoreOf(a) || b.def - a.def || a.a.n.localeCompare(b.a.n, "es");
+    let pool = ARMOR_INFO;
+    const signature = SIGNATURE_FILTERS[className];
+    if (signature) {
+      const filtered = pool.filter((x) => signature.some((skill) => x.skills.has(skill)));
+      if (filtered.length) pool = filtered;
+    }
+    let ranked = pool.filter((x) => x.pieces >= 4).sort(sortFn);
+    if (!ranked.length) ranked = [...pool].sort(sortFn);
+    if (!ranked.length) ranked = [...ARMOR_INFO].sort(sortFn);
+    const seen = new Set();
+    const out = [];
+    for (const x of ranked) {
+      const sig = x.a.n + "|" + JSON.stringify([...x.skills.entries()].sort());
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      out.push(x);
+      if (out.length >= 3) break;
+    }
+    return out;
+  }
+
+  function guideWeaponState(m) {
+    if (guideClass == null || guideClass < 0 || guideClass >= D.w.length) guideClass = 0;
+    let focus = guideFocus === "elemental" ? "elemental" : "raw";
+    let list = weaponChoices(guideClass, m, focus);
+    if (!list.length && focus === "elemental") {
+      guideFocus = focus = "raw";
+      list = weaponChoices(guideClass, m, "raw");
+    }
+    if (!list.length) {
+      const fallback = topGuidePicks(m).raw || topGuidePicks(m).ranged;
+      if (fallback) { guideClass = fallback.ci; guideFocus = focus = fallback.focus; list = fallback.list; }
+    }
+    return { ci: guideClass, focus, list, top: list[0] || null, weak: monsterWeakness(m) };
+  }
+
+  function renderGuideList() {
+    const box = $("#g-list");
+    if (!box) return;
+    const q = norm($("#g-q")?.value || "");
+    const sorted = [...D.m].sort((a, b) => a.n.localeCompare(b.n, "es"));
+    const match = (m) => !q || norm(m.n + " " + (m.en || "") + " " + m.t).includes(q);
+    const row = (m) => `<button class="gmon" data-gslug="${m.slug}" type="button" role="option" aria-selected="${m.slug === guideSel}">
+      ${m.icon ? `<img src="${esc(m.icon)}" alt="" width="256" height="256" loading="lazy">` : fallbackSVG(m.t)}
+      <span class="gmon-txt"><b>${esc(m.n)}</b><small>${esc(m.t)}${isLarge(m) ? "" : " · pequeño"}</small></span>
+    </button>`;
+    const large = sorted.filter(isLarge).filter(match);
+    const small = sorted.filter((m) => !isLarge(m)).filter(match);
+    const chunks = [];
+    if (large.length) chunks.push(large.map(row).join(""));
+    if (small.length) chunks.push(`<div class="g-sep">Monstruos pequeños</div>${small.map(row).join("")}`);
+    if (!chunks.length) chunks.push(`<div class="empty" style="padding:24px 10px">Sin resultados</div>`);
+    box.innerHTML = chunks.join("");
+  }
+
+  function renderGuideHead(m) {
+    const tokens = m.w.split(",").map((s) => s.trim()).filter(Boolean);
+    $("#g-head").innerHTML = `<div class="panel pad guide-head">
+      <div class="guide-icon">${m.icon ? `<img src="${esc(m.icon)}" alt="Icono de ${esc(m.n)}" width="256" height="256">` : fallbackSVG(m.t)}</div>
+      <div class="guide-head-main">
+        <div class="chips">
+          <span class="chip ${isElder(m) ? "on" : ""}">${isElder(m) ? "Dragón anciano" : isLarge(m) ? "Monstruo grande" : "Monstruo pequeño"}</span>
+          <span class="chip">${esc(m.t)}</span>
+        </div>
+        <h3>${esc(m.n)}</h3>
+        <div class="kind">${m.en && norm(m.en) !== norm(m.n) ? `<span lang="en">${esc(m.en)}</span> · ` : ""}Icono © Capcom</div>
+        <div class="chips" style="margin-top:10px">${tokens.length ? tokens.map((s) => `<span class="chip el el-${statusSlug(s)}">${esc(s)}</span>`).join("") : '<span class="chip">Sin debilidades registradas</span>'}</div>
+      </div>
+      <button class="btn" type="button" data-g-open-monster="${m.slug}">Ficha completa</button>
+    </div>`;
+  }
+
+  function renderGuideWeapons(m) {
+    const picks = topGuidePicks(m);
+    const state = guideWeaponState(m);
+    const weakElems = state.weak.elements;
+    const pickDefs = [
+      { key: "elemental", label: "Elemental" },
+      { key: "raw", label: "Daño puro" },
+      { key: "ranged", label: "A distancia" },
+    ].filter((x) => picks[x.key]);
+    const pickCards = pickDefs.map(({ key, label }) => {
+      const p = picks[key];
+      const info = p.top;
+      const matched = info.elements.filter((e) => weakElems.includes(e.key)).map((e) => e.label);
+      const why = key === "elemental"
+        ? `Aprovecha ${matched.length ? matched.join(" / ") : "la debilidad elemental"}`
+        : key === "ranged"
+          ? (p.focus === "elemental" ? "Arco elemental contra sus puntos débiles" : "Daño a distancia sin depender del elemento")
+          : `Mejor ataque y afinidad de ${D.w[p.ci].n}`;
+      const on = p.ci === state.ci && p.focus === state.focus;
+      return `<button class="pick ${on ? "on" : ""}" data-pick="${key}" type="button" aria-pressed="${on}">
+        <span class="pick-kicker">${label}</span>
+        <span class="pick-class">${esc(D.w[p.ci].n)}</span>
+        <b>${esc(info.w.n)}</b>
+        <span class="pick-stats">Ata ${info.attack}${info.affinity ? ` · Afi ${info.affinity}%` : ""} · ${esc(info.elementRaw || "sin elemento")}</span>
+        <span class="pick-why">${esc(why)}</span>
+      </button>`;
+    }).join("");
+
+    const focusOptions = `${weakElems.length ? `<option value="elemental" ${state.focus === "elemental" ? "selected" : ""}>Debilidad elemental</option>` : ""}
+      <option value="raw" ${state.focus === "raw" ? "selected" : ""}>Daño puro</option>`;
+    const classOptions = D.w.map((w, i) => `<option value="${i}" ${i === state.ci ? "selected" : ""}>${esc(w.n)}</option>`).join("");
+
+    let detail = `<div class="empty" style="padding:24px">Sin datos de armas para esta combinación.</div>`;
+    if (state.top) {
+      const info = state.top;
+      const matched = info.elements.filter((e) => weakElems.includes(e.key)).map((e) => e.label);
+      const why = state.focus === "elemental"
+        ? `Aprovecha la debilidad a ${matched.join(" / ") || "los elementos del monstruo"} de ${m.n}.`
+        : `Mejor combinación de ataque y afinidad de ${D.w[state.ci].n} sin depender del elemento.`;
+      const alts = state.list.slice(1, 4).map((x) => `<button class="altw" data-open-weapon="${state.ci}:${x.i}" type="button">
+        <span><b>${esc(x.w.n)}</b><small>${esc(x.elementRaw || "sin elemento")} · Ata ${x.attack}${x.affinity ? ` · Afi ${x.affinity}%` : ""}</small></span>
+        <span>Ver ↗</span>
+      </button>`).join("");
+      detail = `<div class="wdetail">
+        <div class="w-kicker">
+          <span class="chip">${esc(D.w[state.ci].n)}</span>
+          <span class="chip el el-${statusSlug((info.elements[0] && info.elements[0].label) || "sin-elemento")}">${esc(info.elementRaw || "Sin elemento")}</span>
+          <span class="chip">Rareza ${info.rarity}</span>
+        </div>
+        <h4>${esc(info.w.n)}</h4>
+        <p class="g-sub">${esc(why)}</p>
+        <div class="mini-stats">
+          <div class="stat"><span class="k">Ataque</span><span class="v">${info.attack}</span></div>
+          <div class="stat"><span class="k">Afinidad</span><span class="v">${info.affinity}%</span></div>
+          <div class="stat"><span class="k">Elemento / estado</span><span class="v">${esc(info.elementRaw || "Ninguno")}</span></div>
+          <div class="stat"><span class="k">Ranuras</span><span class="v">${esc(info.slots || "—")}</span></div>
+          ${info.defBonus ? `<div class="stat"><span class="k">Bonus de defensa</span><span class="v">+${info.defBonus}</span></div>` : ""}
+        </div>
+        <div class="filters" style="padding:0;margin:0">
+          <button class="btn solid" type="button" data-open-weapon="${state.ci}:${info.i}">Ver ficha del arma</button>
+          <a class="btn" href="https://mhrise.kiranico.com/es/data/weapons?view=${state.ci}" target="_blank" rel="noopener">Kiranico ↗</a>
+        </div>
+        ${alts ? `<div class="alts-title">Otras opciones de ${esc(D.w[state.ci].n)}</div>${alts}` : ""}
+      </div>`;
+    }
+
+    $("#g-weapons").innerHTML = `
+      <h3 class="g-h">Mejor arma</h3>
+      <p class="g-sub">Tres enfoques según tu estilo. La clase de la recomendación elemental es orientativa: cambia la clase y el enfoque abajo para ver la mejor arma de esa categoría contra este monstruo.</p>
+      <div class="picks">${pickCards}</div>
+      <div class="filters" style="padding:0;margin:4px 0 12px">
+        <label>Clase de arma<select id="g-class">${classOptions}</select></label>
+        <label>Enfoque<select id="g-focus">${focusOptions}</select></label>
+      </div>
+      ${detail}`;
+  }
+
+  function renderGuideBuild(m) {
+    const state = guideWeaponState(m);
+    const weights = buildWeights(state.ci, state.focus, m, state.top);
+    const sets = armorBuilds(weights, D.w[state.ci].n);
+    const keySkills = Object.entries(weights).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, 10);
+    const equippedAll = equip.length === 5 && equip.every(Boolean);
+    const equipSetName = equippedAll && equip.every((p) => p.set === equip[0].set) ? equip[0].set : null;
+    const cards = sets.map((x, k) => {
+      const skillChips = [...x.skills.entries()]
+        .sort((a, b) => (weights[b[0]] || 0) - (weights[a[0]] || 0) || a[0].localeCompare(b[0], "es"))
+        .map(([name, lvl]) => `<span class="chip ${weights[name] ? "prio" : ""}">${esc(name)} ${lvl}</span>`).join("");
+      const isEquipped = !!equipSetName && equipSetName === x.a.n;
+      return `<article class="buildset ${k === 0 ? "best" : ""}">
+        <div class="bs-head">
+          <div><span class="bs-badge">${k === 0 ? "Recomendado" : `Opción ${k + 1}`}</span><b class="bs-name">${esc(x.a.n)}</b></div>
+          <span class="bs-meta">${esc(x.a.r)} · defensa ${x.def} · ${x.pieces}/5 piezas</span>
+        </div>
+        <div class="chips">${skillChips}</div>
+        <div class="bs-actions">
+          <span class="bs-note">${k === 0 ? "Mayor sinergia con las habilidades clave." : "Alternativa con otro reparto de habilidades."}</span>
+          <button class="btn ${k === 0 ? "solid" : ""}" type="button" data-g-equip="${x.i}" ${isEquipped ? "disabled" : ""}>${isEquipped ? "Equipada ✓" : "Equipar en Mi equipo"}</button>
+        </div>
+      </article>`;
+    }).join("");
+    $("#g-build").innerHTML = `
+      <h3 class="g-h">Build de armadura recomendada</h3>
+      <p class="g-sub">Conjuntos completos del códice ordenados por su sinergia con <b>${esc(D.w[state.ci].n)}</b> en enfoque <b>${state.focus === "elemental" ? "elemental" : "de daño puro"}</b>.</p>
+      <div class="g-sub" style="margin-bottom:6px">Habilidades clave para este enfoque</div>
+      <div class="chips" style="margin-bottom:14px">${keySkills.map(([name]) => `<span class="chip on">${esc(name)}</span>`).join("")}</div>
+      <div class="buildsets">${cards}</div>
+      <p class="note">Son puntos de partida: los mejores conjuntos mezclan piezas y decoraciones. Pulsa «Equipar en Mi equipo» para cargar el conjunto en el simulador y ver la suma real de habilidades.</p>`;
+  }
+
+  function renderGuideTips(m) {
+    const elements = m.e.split(",").map((s) => s.trim()).filter(Boolean);
+    const ailments = m.a.split(",").map((s) => s.trim()).filter(Boolean);
+    const suggested = new Set();
+    const addSkill = (s) => { if (ALL_ARMOR_SKILLS.has(s)) suggested.add(s); };
+    const elementHint = { fuego: "Antifuego", agua: "Antiagua", rayo: "Antirrayo", hielo: "Antihielo", dragon: "Antidraco" };
+    elements.forEach((el) => addSkill(elementHint[norm(el)]));
+    const ailmentHints = [
+      [/fuego/, "Antifuego"], [/agua/, "Antiagua"], [/rayo/, "Antirrayo"], [/hielo/, "Antihielo"], [/drag[oó]n/, "Antidraco"],
+      [/veneno/, "Antiveneno"], [/par[aá]lisis/, "Antiparálisis"], [/sue[nñ]o/, "Antisueño"], [/aturd/, "Antiaturdimiento"],
+      [/plaga/, "Antiplagas"], [/nitro/, "Antinitro"], [/fango|barro/, "Antifango"], [/burbuja/, "Danza burbujeante"],
+    ];
+    ailments.forEach((a) => ailmentHints.forEach(([re, skill]) => { if (re.test(norm(a))) addSkill(skill); }));
+    if (!suggested.size) ["Bendición divina", "Intervalo evasivo"].forEach(addSkill);
+    const chipsFor = (arr) => arr.length
+      ? arr.map((s) => `<span class="chip">${esc(s)}</span>`).join("")
+      : `<span class="chip">Ninguno</span>`;
+    $("#g-tips").innerHTML = `
+      <h3 class="g-h">Cómo cazarlo</h3>
+      ${isLarge(m) ? "" : `<p class="note">Es un monstruo pequeño: no necesita una build específica; cualquier arma de tu progreso sirve. Aun así, aquí tienes la lectura del códice.</p>`}
+      <div class="tips-grid">
+        <div><span class="tlab">Débil a</span><div class="chips">${m.w.split(",").map((s) => s.trim()).filter(Boolean).map((s) => `<span class="chip el el-${statusSlug(s)}">${esc(s)}</span>`).join("") || '<span class="chip">Sin datos</span>'}</div></div>
+        <div><span class="tlab">Elementos que inflige</span><div class="chips">${chipsFor(elements)}</div></div>
+        <div><span class="tlab">Estados que causa</span><div class="chips">${chipsFor(ailments)}</div></div>
+        <div><span class="tlab">Habilidades defensivas sugeridas</span><div class="chips">${[...suggested].map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div></div>
+      </div>
+      <p class="note">Las recomendaciones se calculan con los datos del códice: debilidades elementales del monstruo,
+      ataque, afinidad y valor elemental de las armas, y sinergia de habilidades de los conjuntos de armadura.
+      No se tienen en cuenta el filo, las decoraciones, los tipos de munición ni el estilo de juego, así que no son
+      una tier list oficial: adapta la clase de arma, el elemento y las habilidades a tu forma de cazar.</p>`;
+  }
+
+  function renderGuidePlan() {
+    const m = monBySlug.get(guideSel);
+    if (!m) return;
+    renderGuideHead(m);
+    renderGuideWeapons(m);
+    renderGuideBuild(m);
+    renderGuideTips(m);
+  }
+
+  RENDER.caza = () => {
+    const v = $("#v-caza");
+    if (!v.dataset.ready) {
+      v.dataset.ready = "1";
+      v.innerHTML = `
+        <div class="pagehead">
+          <div class="seal-title"><span class="k">狩猟指南</span><h2>Guía de caza</h2></div>
+          <p>Qué arma y qué armadura llevar contra cada monstruo: tres enfoques de arma (elemental, daño puro y a distancia)
+          y una build de armadura según la sinergia de habilidades del códice. Elige un monstruo de la lista.</p>
+        </div>
+        <div class="guide-layout">
+          <aside class="panel guide-side" aria-label="Lista de monstruos">
+            <div class="pad guide-search">
+              <label>Buscar monstruo
+                <input id="g-q" type="search" placeholder="Tigrex, Malzeno…" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+            <div class="guide-list" id="g-list" role="listbox" aria-label="Monstruos"></div>
+          </aside>
+          <div class="guide-main">
+            <div id="g-head"></div>
+            <section class="panel pad" id="g-weapons" aria-label="Arma recomendada"></section>
+            <section class="panel pad" id="g-build" aria-label="Build de armadura recomendada"></section>
+            <section class="panel pad" id="g-tips" aria-label="Consejos de caza"></section>
+          </div>
+        </div>`;
+      v.addEventListener("click", (e) => {
+        const mon = e.target.closest("[data-gslug]");
+        if (mon) {
+          guideChooseMonster(mon.dataset.gslug);
+          renderGuideList();
+          renderGuidePlan();
+          return;
+        }
+        const pick = e.target.closest("[data-pick]");
+        if (pick) {
+          const m = monBySlug.get(guideSel);
+          if (!m) return;
+          const chosen = topGuidePicks(m)[pick.dataset.pick];
+          if (chosen) {
+            guideClass = chosen.ci;
+            guideFocus = chosen.focus;
+            renderGuideWeapons(m);
+            renderGuideBuild(m);
+          }
+          return;
+        }
+        const wopen = e.target.closest("[data-open-weapon]");
+        if (wopen) {
+          const [ci, i] = wopen.dataset.openWeapon.split(":").map(Number);
+          openWeapon(ci, i);
+          return;
+        }
+        const eq = e.target.closest("[data-g-equip]");
+        if (eq) {
+          const m = monBySlug.get(guideSel);
+          equipSet(Number(eq.dataset.gEquip));
+          if (m) renderGuideBuild(m);
+          return;
+        }
+        const open = e.target.closest("[data-g-open-monster]");
+        if (open) openMonster(open.dataset.gOpenMonster);
+      });
+      v.addEventListener("change", (e) => {
+        const m = monBySlug.get(guideSel);
+        if (!m) return;
+        if (e.target.id === "g-class") {
+          guideClass = Number(e.target.value) || 0;
+          if (guideFocus === "elemental" && !weaponChoices(guideClass, m, "elemental").length) {
+            guideFocus = "raw";
+            toast("Sin arma elemental en esta clase; se muestra daño puro.");
+          }
+          renderGuideWeapons(m);
+          renderGuideBuild(m);
+        } else if (e.target.id === "g-focus") {
+          const f = e.target.value;
+          if (f === "elemental" && !weaponChoices(guideClass, m, "elemental").length) {
+            toast("Esta clase no tiene arma elemental para ese monstruo.");
+            e.target.value = guideFocus;
+            return;
+          }
+          guideFocus = f;
+          renderGuideWeapons(m);
+          renderGuideBuild(m);
+        }
+      });
+      v.addEventListener("input", (e) => {
+        if (e.target.id === "g-q") renderGuideList();
+      });
+      guideChooseMonster(D.m.find(isLarge)?.slug || D.m[0].slug);
+    }
+    if (!guideSel) guideChooseMonster(D.m.find(isLarge)?.slug || D.m[0].slug);
+    renderGuideList();
+    renderGuidePlan();
+  };
+
+  /* ======================================================================
+     ARMAS
+     ====================================================================== */
+  RENDER.armas = () => {
+    const v = $("#v-armas");
+    if (v.dataset.ready) return;
+    v.dataset.ready = "1";
+    v.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">武器樹</span><h2>Árboles de armas</h2></div>
+        <p>Las 14 clases de arma con <b>${weaponTotal}</b> armas. El árbol sigue el camino de mejora: cada rama nace del arma anterior
+        y los marcadores indican rareza y elemento. Toca cualquiera para ver estadísticas y materiales.</p>
+      </div>
+      <div class="weapon-layout">
+        <div class="wtypes panel" id="w-types" role="tablist" aria-label="Tipo de arma"></div>
+        <div>
+          <div class="panel filters" style="margin-bottom:14px">
+            <label class="grow">Buscar arma
+              <input id="w-q" type="search" placeholder="Buscar por nombre…" autocomplete="off">
+            </label>
+            <label>Rareza
+              <select id="w-cap"><option value="10">Todas</option><option value="5">5 o menos</option><option value="3">3 o menos</option></select>
+            </label>
+          </div>
+          <p class="count" id="w-count"></p>
+          <div class="panel tw" style="background:var(--card)"><div id="w-tree" class="pad"></div></div>
+        </div>
+      </div>`;
+    $("#w-types").innerHTML = D.w.map((w, i) => `<button class="wtype" data-w="${i}" type="button" role="tab" aria-current="${i === 0}"><span>${esc(w.n)}</span><span class="n">${w.l.length}</span></button>`).join("");
+    const st = { i: 0, q: "", cap: 10 };
+    const draw = () => {
+      const W = D.w[st.i];
+      const kids = new Map();
+      W.l.forEach((w, i) => {
+        if (!kids.has(w.p)) kids.set(w.p, []);
+        kids.get(w.p).push(i);
+      });
+      const q = norm(st.q);
+      let shown = 0;
+      const node = (i) => {
+        const w = W.l[i];
+        const r = rarityOf(w);
+        const allowed = r <= st.cap;
+        const hits = q && norm(w.n).includes(q);
+        const kidsHtml = (kids.get(i) || []).map(node).join("");
+        if (!allowed) return "";
+        shown++;
+        const elName = String(statOf(w, "Elemento")).split(" ")[0];
+        const elKey = norm(elName);
+        const elTag = elName ? `<span class="tag el el-${statusSlug(elName)}">${esc(elName)}</span>` : "";
+        return `<li><button class="wnode" data-wi="${i}" type="button" style="background:${hits ? "color-mix(in srgb, var(--gold) 18%, transparent)" : "none"}">
+          <span class="nm">${esc(w.n)}</span>
+          <span class="tag r">R${r}</span>
+          <span class="tag">Ata ${esc(statOf(w, "Ataque"))}</span>
+          ${esc(statOf(w, "Afinidad")) !== "0%" ? `<span class="tag">Afi ${esc(statOf(w, "Afinidad"))}</span>` : ""}
+          ${elTag}
+        </button>${kidsHtml ? `<ul>${kidsHtml}</ul>` : ""}</li>`;
+      };
+      const roots = (kids.get(-1) || []).map(node).join("");
+      $("#w-count").innerHTML = `<b>${shown}</b> armas de ${esc(W.n)}${st.cap < 10 ? ` · rareza ${st.cap} o menos` : ""}${st.q ? ` · filtro “${esc(st.q)}”` : ""}`;
+      $("#w-tree").innerHTML = shown ? `<ul class="tree">${roots}</ul>` : `<div class="empty">No hay armas que coincidan.</div>`;
+    };
+    $("#w-types").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-w]");
+      if (!b) return;
+      st.i = Number(b.dataset.w);
+      $$("#w-types .wtype").forEach((x) => x.setAttribute("aria-current", String(x === b)));
+      draw();
+    });
+    $("#w-q").addEventListener("input", () => { st.q = $("#w-q").value; draw(); });
+    $("#w-cap").addEventListener("change", () => { st.cap = Number($("#w-cap").value); draw(); });
+    $("#w-tree").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-wi]");
+      if (b) openWeapon(st.i, Number(b.dataset.wi));
+    });
+    draw();
+  };
+
+  function openWeapon(typeIdx, i) {
+    const W = D.w[typeIdx], w = W.l[i];
+    const fields = w.d.filter((x) => x[1] !== "" && x[1] != null);
+    const parent = w.p >= 0 ? W.l[w.p] : null;
+    const body = `
+      <button class="btn solid close" data-close>✕ Cerrar</button>
+      <div class="mhead" style="grid-template-columns:1fr">
+        <div>
+          <span class="chip" style="margin-bottom:6px">${esc(W.n)} · Rareza ${rarityOf(w)}</span>
+          <h3>${esc(w.n)}</h3>
+          <div class="kind">${parent ? `Se mejora de: <b>${esc(parent.n)}</b>` : "Arma base del árbol"}</div>
+        </div>
+      </div>
+      <div class="mbody">
+        <div class="rows">
+          ${fields.map(([k, val]) => {
+            let vv = esc(String(val));
+            if (k === "Elemento") vv = `<span class="chip el el-${statusSlug(String(val).split(" ")[0])}">${vv}</span>`;
+            if (k === "Ranuras") vv = `<span class="chip">${vv || "ninguna"}</span>`;
+            return `<div class="row"><span class="k">${esc(k)}</span><span>${vv || "—"}</span></div>`;
+          }).join("")}
+        </div>
+        <p class="note">Los materiales de mejora solo se muestran si el juego los registra en el códice; consulta Kiranico para el desglose de piezas y rangos.</p>
+        <div class="filters" style="padding:0;margin:0">
+          <a class="btn solid" href="https://mhrise.kiranico.com/es/data/weapons?view=${typeIdx}" target="_blank" rel="noopener">Ver en Kiranico ↗</a>
+          <button class="btn" data-close>Cerrar</button>
+        </div>
+      </div>`;
+    openModal(body);
+  }
+
+  /* ======================================================================
+     ARMADURAS
+     ====================================================================== */
+  const armorRank = (a) => a.r;
+
+  RENDER.armaduras = () => {
+    const v = $("#v-armaduras");
+    if (v.dataset.ready) return;
+    v.dataset.ready = "1";
+    v.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">防具</span><h2>Armería de Kamura</h2></div>
+        <p><b>${SETS.length}</b> conjuntos y <b>${armorPieceCount}</b> piezas entre rango bajo, alto y maestro.
+        Busca por nombre, pieza o habilidad; despliega un conjunto para equiparlo completo o pieza a pieza.</p>
+      </div>
+      <div class="panel filters">
+        <label class="grow">Buscar
+          <input id="a-q" type="search" placeholder="Nombre, pieza o habilidad (p. ej. «Ojo crítico»)…" autocomplete="off">
+        </label>
+        <label>Rango
+          <select id="a-rank"><option value="">Todos</option><option>Bajo</option><option>Alto</option><option>Maestro</option></select>
+        </label>
+        <label>Ordenar
+          <select id="a-sort"><option value="name">Nombre</option><option value="rank">Rango</option><option value="def">Defensa total</option></select>
+        </label>
+        <button class="btn ghost" id="a-clear" type="button">Limpiar</button>
+      </div>
+      <p class="count" id="a-count" aria-live="polite"></p>
+      <div class="sets" id="a-sets"></div>`;
+    const q = $("#a-q"), rank = $("#a-rank"), sort = $("#a-sort");
+    const draw = () => {
+      const t = norm(q.value);
+      let list = SETS.map(({ a }) => a).filter((a) =>
+        (!rank.value || a.r === rank.value) &&
+        (!t || norm(a.n + " " + a.p.map((p) => p[0] + " " + p[4]).join(" ")).includes(t)));
+      list.sort((a, b) =>
+        sort.value === "rank" ? (["Bajo", "Alto", "Maestro"].indexOf(a.r) - ["Bajo", "Alto", "Maestro"].indexOf(b.r) || a.n.localeCompare(b.n, "es"))
+          : sort.value === "def" ? (setDef(b) - setDef(a) || a.n.localeCompare(b.n, "es"))
+            : a.n.localeCompare(b.n, "es"));
+      $("#a-count").innerHTML = `<b>${list.length}</b> conjunto${list.length === 1 ? "" : "s"}`;
+      $("#a-sets").innerHTML = list.length ? list.map((a) => {
+        const idx = D.a.indexOf(a);
+        return `<details class="set" data-set="${idx}">
+          <summary><span class="sum-name">${esc(a.n)}</span><span class="sum-meta">${esc(a.r)} · defensa ${setDef(a)}</span></summary>
+          <div class="pieces">${pieceList(a).map(({ p, j }) => `<div class="piece">
+            <span class="slot">${PART[p[5]] || "—"}</span>
+            <span><span class="pname">${esc(p[0])}</span> <span class="chips" style="display:inline-flex;margin-left:8px">${slotChips(p[3])}</span></span>
+            <span class="skills">${esc(p[4] || "sin habilidades")} · def ${esc(p[1])}</span>
+          </div>`).join("")}</div>
+          <div class="set-actions">
+            <button class="btn solid" data-equip-set="${idx}" type="button">Equipar conjunto</button>
+            ${pieceList(a).map(({ p, j }) => `<button class="btn" data-equip-piece="${idx}:${j}" type="button">${PART[p[5]] || "pieza"}</button>`).join("")}
+          </div>
+        </details>`;
+      }).join("") : `<div class="empty">Ningún conjunto coincide.</div>`;
+    };
+    const sync = () => draw();
+    [q, rank, sort].forEach((n) => n.addEventListener("input", sync));
+    $("#a-clear").addEventListener("click", () => { q.value = rank.value = ""; sort.value = "name"; draw(); });
+    $("#a-sets").addEventListener("click", (e) => {
+      const s = e.target.closest("[data-equip-set]");
+      if (s) { equipSet(Number(s.dataset.equipSet)); return; }
+      const p = e.target.closest("[data-equip-piece]");
+      if (p) { const [si, pi] = p.dataset.equipPiece.split(":").map(Number); equipPiece(si, pi); }
+    });
+    draw();
+  };
+
+  const setDef = (a) => pieceList(a).reduce((s, { p }) => s + Number(p[1] || 0), 0);
+  const slotChips = (slots) => {
+    const arr = String(slots || "").split(",").map((s) => s.trim()).filter(Boolean);
+    return arr.length ? arr.map((s) => `<span class="chip">◈${esc(s)}</span>`).join("") : "";
+  };
+
+  /* ======================================================================
+     MI EQUIPO
+     ====================================================================== */
+  const EQUIP_KEY = "codice.equipo.v1";
+  const equip = (store.get(EQUIP_KEY, [null, null, null, null, null]) || []).slice(0, 5);
+  while (equip.length < 5) equip.push(null);
+
+  function equipSet(si) {
+    const a = D.a[si];
+    if (!a) return;
+    equip.fill(null);
+    pieceList(a).forEach(({ p }) => { equip[p[5]] = { set: a.n, name: p[0], def: p[1], res: p[2], slots: p[3], skills: p[4], part: p[5] }; });
+    afterEquip(`Conjunto «${a.n}» equipado`);
+  }
+  function equipPiece(si, pi) {
+    const a = D.a[si], p = a.p[pi];
+    if (!a || !p || !p[0] || !p[0].trim()) return;
+    equip[p[5]] = { set: a.n, name: p[0], def: p[1], res: p[2], slots: p[3], skills: p[4], part: p[5] };
+    afterEquip(`Pieza «${p[0]}» equipada`);
+  }
+  function afterEquip(msg) {
+    store.set(EQUIP_KEY, equip);
+    toast(msg);
+    if ($("#v-equipo").dataset.ready) RENDER.equipo();
+  }
+
+  function totals() {
+    const res = [0, 0, 0, 0, 0];
+    let def = 0;
+    const skills = new Map();
+    equip.filter(Boolean).forEach((p) => {
+      // versiones anteriores del simulador guardaban "as" en lugar de "def"/"res"
+      const legacy = String(p.as || "");
+      def += Number(p.def != null ? p.def : (legacy.split(",")[0] || 0));
+      const resStr = p.res != null ? String(p.res) : legacy.split(",").slice(1, 6).join(",") || "0, 0, 0, 0, 0";
+      resStr.split(",").slice(0, 5).forEach((v, i) => { res[i] += Number(v || 0); });
+      String(p.skills || "").split(",").map((s) => s.trim()).filter(Boolean).forEach((s) => {
+        const cut = s.lastIndexOf(" ");
+        if (cut < 0) return;
+        const name = s.slice(0, cut).trim(), lvl = Number(s.slice(cut + 1));
+        if (!name || !Number.isFinite(lvl)) return;
+        skills.set(name, (skills.get(name) || 0) + lvl);
+      });
+    });
+    return { def, res, skills: [...skills.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")) };
+  }
+
+  RENDER.equipo = () => {
+    const v = $("#v-equipo");
+    v.dataset.ready = "1";
+    const t = totals();
+    const empty = equip.every((x) => !x);
+    v.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">装備</span><h2>Mi equipo</h2></div>
+        <p>Simulador de conjunto con cinco piezas. Suma defensa, resistencias elementales y habilidades; el equipo se
+        guarda en este navegador y puedes equipar desde la <a href="#armaduras" data-go="armaduras">armería</a>.</p>
+      </div>
+      <div class="loadout-layout">
+        <div class="panel pad">
+          <div class="slots-list">
+            ${PART.map((name, i) => {
+              const p = equip[i];
+              return `<div class="slotrow ${p ? "" : "empty"}">
+                <span class="part">${name}</span>
+                <span class="val" title="${p ? esc(p.name) : ""}">${p ? esc(p.name) + " <span style='color:var(--mut);font-weight:400'>· " + esc(p.set) + "</span>" : "vacío"}</span>
+              </div>`;
+            }).join("")}
+          </div>
+          <div class="totals">
+            <div class="total"><span class="k">Defensa base</span><span class="v">${t.def}</span></div>
+            <div class="total"><span class="k">Piezas</span><span class="v">${equip.filter(Boolean).length}/5</span></div>
+            ${EL.map((e, i) => `<div class="total"><span class="k">Res. ${EL_CAP[e]}</span><span class="v ${t.res[i] < 0 ? "neg" : ""}">${t.res[i] > 0 ? "+" : ""}${t.res[i]}</span></div>`).join("")}
+          </div>
+          <h3 style="font-size:1.05rem;margin:18px 0 10px">Habilidades activas <span class="m" style="color:var(--mut);font-weight:400;font-size:.8em">${t.skills.length}</span></h3>
+          <div class="skilllist">${t.skills.length ? t.skills.map(([s, l]) => `<span class="skill">${esc(s)} <b>niv. ${l}</b></span>`).join("") : `<span class="chip">Aún no hay habilidades</span>`}</div>
+          <div class="filters" style="padding:0;margin:18px 0 0">
+            <button class="btn solid" data-go="armaduras" type="button">Ir a la armería</button>
+            <button class="btn" id="eq-reset" type="button" ${empty ? "disabled" : ""}>Vaciar equipo</button>
+          </div>
+        </div>
+        <aside class="panel pad sim-summary">
+          <h3>Consejo de cazador</h3>
+          <p style="color:var(--mut);font-size:.9rem;margin:0 0 12px">La defensa base no incluye las mejoras con armadura esférica ni los bonos de habilidades. Las resistencias negativas
+          hacen que sufras más daño elemental: equilibra los cinco valores.</p>
+          <div class="rows">
+            ${EL.map((e, i) => `<div class="row" style="grid-template-columns:1fr auto"><span class="k">${EL_CAP[e]}</span><span>${t.res[i] > 0 ? "+" : ""}${t.res[i]}</span></div>`).join("")}
+          </div>
+        </aside>
+      </div>`;
+    $("#eq-reset").addEventListener("click", () => {
+      equip.fill(null);
+      store.set(EQUIP_KEY, equip);
+      toast("Equipo vaciado");
+      RENDER.equipo();
+    });
+  };
+
+  /* ======================================================================
+     ESTADÍSTICAS
+     ====================================================================== */
+  RENDER.estadisticas = () => {
+    const v = $("#v-estadisticas");
+    if (v.dataset.ready) return;
+    v.dataset.ready = "1";
+    const count = (arr, f) => {
+      const m = new Map();
+      arr.forEach((x) => m.set(f(x), (m.get(f(x)) || 0) + 1));
+      return [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "es"));
+    };
+    const byType = count(D.m, (m) => m.t);
+    const byWeak = count(D.m.flatMap((m) => m.w.split(",").map((s) => s.trim()).filter(Boolean)), (x) => x);
+    const byEl = count(D.m.flatMap((m) => m.e.split(",").map((s) => s.trim()).filter(Boolean)), (x) => x);
+    const byAil = count(D.m.flatMap((m) => m.a.split(",").map((s) => s.trim()).filter(Boolean)), (x) => x);
+    const bigW = count(D.m.filter(isLarge).flatMap((m) => m.w.split(",").map((s) => s.trim()).filter(Boolean)), (x) => x);
+    const bars = (rows, denom) => rows.map(([k, n]) => `<div class="bar-row"><span class="lbl">${esc(k)}</span>
+      <span class="bar-track"><span class="bar-fill" style="width:${(n / denom) * 100}%"></span></span><span class="num">${n}</span></div>`).join("");
+    v.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">統計</span><h2>El códice en cifras</h2></div>
+        <p>Un resumen cuantitativo de la base de datos: especies, debilidades, elementos y contenido de armas y armaduras.</p>
+      </div>
+      <div class="panel pad" style="margin-bottom:18px">
+        <div class="stats">
+          <div class="stat"><span class="k">Monstruos</span><span class="v">${D.m.length}</span></div>
+          <div class="stat"><span class="k">Grandes / pequeños</span><span class="v">${D.m.filter(isLarge).length} / ${D.m.filter((m) => !isLarge(m)).length}</span></div>
+          <div class="stat"><span class="k">Especies</span><span class="v">${byType.length}</span></div>
+          <div class="stat"><span class="k">Tipos de arma</span><span class="v">${D.w.length}</span></div>
+          <div class="stat"><span class="k">Armas</span><span class="v">${weaponTotal}</span></div>
+          <div class="stat"><span class="k">Conjuntos</span><span class="v">${SETS.length}</span></div>
+          <div class="stat"><span class="k">Piezas</span><span class="v">${armorPieceCount}</span></div>
+          <div class="stat"><span class="k">Iconos de Kiranico</span><span class="v">${D.m.filter((m) => m.icon).length}</span></div>
+        </div>
+      </div>
+      <div class="stat-cols">
+        <div class="panel pad"><h3>Especies <small>nº de monstruos</small></h3>${bars(byType, byType[0][1])}</div>
+        <div class="panel pad"><h3>Debilidades <small>monstruos vulnerables</small></h3>${bars(byWeak, byWeak[0][1])}</div>
+        <div class="panel pad"><h3>Elemento que infligen <small>monstruos</small></h3>${bars(byEl, byEl[0]?.[1] || 1)}</div>
+        <div class="panel pad"><h3>Estados que causan <small>monstruos</small></h3>${bars(byAil, byAil[0]?.[1] || 1)}</div>
+        <div class="panel pad"><h3>Debilidades de los grandes <small>solo monstruos grandes</small></h3>${bars(bigW, bigW[0][1])}</div>
+        <div class="panel pad"><h3>Contenido por arma <small>nº de armas</small></h3>${bars(D.w.map((w) => [w.n, w.l.length]).sort((a, b) => b[1] - a[1]), Math.max(...D.w.map((w) => w.l.length)))}</div>
+      </div>`;
+  };
+
+  /* ======================================================================
+     GALERÍA
+     ====================================================================== */
+  RENDER.galeria = () => {
+    const v = $("#v-galeria");
+    if (v.dataset.ready) return;
+    v.dataset.ready = "1";
+    v.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">図録</span><h2>Galería de monstruos</h2></div>
+        <p>Los <b>${D.m.filter((m) => m.icon).length}</b> iconos descargados de <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>.
+        Pulsa uno para verlo a tamaño completo. Imágenes © Capcom.</p>
+      </div>
+      <div class="legend">
+        <i style="--c:var(--red)">Grande / anciano</i>
+        <i style="--c:var(--mut)">Pequeño</i>
+      </div>
+      <div class="gallery-grid" style="margin-top:14px">
+        ${[...D.m].sort((a, b) => a.n.localeCompare(b.n, "es")).map((m) => m.icon
+          ? `<button class="gcell" data-slug="${m.slug}" type="button" aria-label="${esc(m.n)}"><img src="${esc(m.icon)}" alt="Icono de ${esc(m.n)}" width="256" height="256" decoding="async"><span>${esc(m.n)}</span></button>`
+          : "").join("")}
+      </div>`;
+    $("#v-galeria").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-slug]");
+      if (b) openLightbox(b.dataset.slug);
+    });
+  };
+
+  function openLightbox(slug) {
+    const m = monBySlug.get(slug);
+    if (!m || !m.icon) return openMonster(slug);
+    const lb = $("#lightbox");
+    lb.innerHTML = `<img src="${esc(m.icon)}" alt="Icono de ${esc(m.n)} en grande" width="512" height="512"><p>${esc(m.n)} · © Capcom</p>`;
+    if (typeof lb.showModal === "function") lb.showModal(); else lb.setAttribute("open", "");
+    lb.addEventListener("click", () => lb.close(), { once: true });
+  }
+
+  /* ======================================================================
+     CRÉDITOS
+     ====================================================================== */
+  RENDER.creditos = () => {
+    const v = $("#v-creditos");
+    if (v.dataset.ready) return;
+    v.dataset.ready = "1";
+    v.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">出典</span><h2>Créditos y fuentes</h2></div>
+        <p>Este códice es una obra de aficionado sin ánimo de lucro. Todos los monstruos, iconos y nombres pertenecen a sus autores.</p>
+      </div>
+      <div class="dl">
+        <div class="card">
+          <h3>Imágenes e iconos</h3>
+          <p>Los ${D.m.filter((m) => m.icon).length} iconos de monstruos proceden de <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>,
+          la base de datos de <em>Monster Hunter Rise: Sunbreak</em>, y se incluyen solo para ilustrar el bestiario.
+          El fondo de la página es una ilustración de carga de <em>Monster Hunter Rise</em> y se usa únicamente como ambientación.
+          Todos los derechos sobre los personajes, criaturas, imágenes y nombres son de <b>Capcom Co., Ltd.</b></p>
+          <p style="margin-top:10px">Monster Hunter® y Monster Hunter Rise: Sunbreak® son marcas de Capcom. Iconos © Capcom. Datos de monstruos, iconos y nombres: Kiranico.</p>
+        </div>
+        <div class="card">
+          <h3>Datos del códice</h3>
+          <p>Estadísticas de monstruos, árboles de las 14 armas y ${SETS.length} conjuntos de armadura tomados del
+          «Códice de Kamura» original y reordenados en esta edición. Los valores están en español y se refieren a la versión 16.0.0.</p>
+          <p style="margin-top:10px">La Guía de caza combina las debilidades elementales del monstruo con la sinergia de habilidades de los conjuntos para proponer armas y builds orientativas; no es una tier list oficial.</p>
+          <p style="margin-top:10px">Las debilidades son orientativas: varían por rango y parte del cuerpo. Verifica siempre en Kiranico.</p>
+        </div>
+        <div class="card">
+          <h3>Uso de la obra</h3>
+          <ul>
+            <li>Proyecto de aficionado, gratuito y no oficial.</li>
+            <li>No afiliado a Capcom ni a Kiranico.</li>
+            <li>Sin ánimo de lucro.</li>
+            <li>Usa el <span class="kbd">/</span> para buscar y las pestañas para cambiar de sección.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Créditos de la comunidad</h3>
+          <p>Título y estructura dedicados a la saga <em>Monster Hunter</em>. Agradecimientos a la comunidad de cazadores en español
+          y a Kiranico por mantener su base de datos accesible.</p>
+        </div>
+      </div>`;
+  };
+
+  /* ------------------------------------------------------------ modal / toast */
+  const modal = $("#modal");
+  function openModal(html) {
+    modal.innerHTML = `<div style="padding:22px">${html}</div>`;
+    if (typeof modal.showModal === "function") modal.showModal(); else modal.setAttribute("open", "");
+    modal.scrollTop = 0;
+    const closeBtn = $("[data-close]", modal);
+    if (closeBtn) closeBtn.focus();
+    modal.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => modal.close()));
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key >= "1" && e.key <= "8" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && !$("#modal[open]")) {
+      go(VIEWS[Number(e.key) - 1]);
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && !$("#modal[open]")) {
+      e.preventDefault();
+      const t = $(".tab[aria-selected='true']");
+      const v = t ? t.dataset.view : "bestiario";
+      if (v === "bestiario") { go("bestiario"); $("#b-q")?.focus(); }
+      else { const inp = $("#" + (v === "armas" ? "w-q" : v === "armaduras" ? "a-q" : "")); inp?.focus(); }
+    }
+    if (e.key === "Escape" && $("#modal[open]")) modal.close();
+  });
+  let toastTimer;
+  function toast(msg) {
+    const el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  /* ------------------------------------------------------------ tema */
+  const themeBtn = $("#theme");
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    store.set("codice.tema", t);
+    themeBtn.textContent = t === "dark" ? "☀" : "☾";
+    themeBtn.setAttribute("aria-label", t === "dark" ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+    themeBtn.title = themeBtn.getAttribute("aria-label");
+  }
+  const savedTheme = store.get("codice.tema", null);
+  const sysDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(savedTheme || (sysDark ? "dark" : "light"));
+  themeBtn.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+  /* ------------------------------------------------------------ arranque */
+  document.addEventListener("click", (e) => {
+    const goEl = e.target.closest("[data-go]");
+    if (goEl) { e.preventDefault(); go(goEl.dataset.go); }
+  });
+  $("#header-search").addEventListener("input", (e) => {
+    go("bestiario");
+    const q = $("#b-q");
+    if (q) { q.value = e.target.value; q.dispatchEvent(new Event("input")); }
+  });
+  $$(".tab").forEach((t) => t.addEventListener("click", () => go(t.dataset.view)));
+  const initial = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "bestiario";
+  go(initial);
+  window.addEventListener("hashchange", () => go(location.hash.slice(1), { smooth: true }));
+})();

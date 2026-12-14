@@ -1,0 +1,8 @@
+# Carpeta de trabajo local: scripts de extracción, datos intermedios y capturas de pruebas.
+# No se publica en GitHub Pages; la web solo necesita index.html, assets/, img/ y la documentación.
+build/
+
+# Archivos temporales del sistema
+Thumbs.db
+desktop.ini
+*.log

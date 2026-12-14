@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista previa · Códice de Kamura incrustado en una entrada</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #f4f1e8;
+    color: #241c15;
+    font: 16px/1.6 Georgia, "Times New Roman", serif;
+  }
+  .blog-header {
+    background: #1d1714;
+    color: #f0e6d2;
+    padding: 22px 20px;
+    text-align: center;
+    border-bottom: 4px solid #a3271d;
+  }
+  .blog-header b { display: block; font-size: 1.5rem; letter-spacing: .04em; }
+  .blog-header span { font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
+  .blog-wrap { max-width: 1060px; margin: 0 auto; padding: 28px 20px 60px; }
+  .post-meta { color: #796b5b; font-size: .82rem; margin: 0 0 6px; }
+  h1 { font: 800 clamp(1.6rem, 4vw, 2.3rem)/1.15 "Trebuchet MS", sans-serif; margin: 0 0 14px; }
+  .post p { margin: 0 0 14px; }
+  .post .note { color: #6d5f4f; font-size: .88rem; }
+  .preview-tag {
+    display: inline-block; margin-bottom: 16px; padding: 4px 10px;
+    background: #e8dcc3; border: 1px solid #c9b98f; border-radius: 99px;
+    font: 700 .7rem/1.4 "Trebuchet MS", sans-serif; letter-spacing: .08em; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header class="blog-header">
+  <b>Diario de un cazador</b>
+  <span>Blog de demostración</span>
+</header>
+
+<main class="blog-wrap">
+  <p class="preview-tag">Vista previa local</p>
+  <p class="post-meta">Publicado en <b>Códice de Kamura</b></p>
+  <h1>Códice de Kamura: Monster Hunter Rise y Sunbreak</h1>
+
+  <div class="post">
+    <p>Así se vería el códice incrustado dentro de una entrada de Blogger: el blog conserva su cabecera y su
+    maquetación, y el códice ocupa el ancho del contenido con su propia navegación interior.</p>
+    <p class="note">Esta página es solo una demostración local. El bloque que se pega en Blogger está en
+    <code>embed-blogger.html</code>; aquí el iframe apunta a <code>../index.html</code> para poder probarlo sin publicar.</p>
+  </div>
+
+  <!-- Mismo bloque que embed-blogger.html, con la URL local para la vista previa -->
+  <div class="codice-kamura-embed" style="margin: 18px 0;">
+    <iframe
+      src="../index.html"
+      title="Códice de Kamura · Monster Hunter Rise y Sunbreak"
+      loading="lazy"
+      allowfullscreen
+      style="display: block; width: 100%; height: clamp(620px, 85vh, 1000px); border: 1px solid #3d322b; border-radius: 6px; background: #0e0c0b;">
+    </iframe>
+    <p style="margin: 8px 0 0; font-size: 0.88rem; text-align: center;">
+      <a href="../index.html" target="_blank" rel="noopener">
+        Abrir el Códice de Kamura a pantalla completa ↗
+      </a>
+    </p>
+    <p style="margin: 10px 0 0; font-size: 0.78rem; text-align: center; opacity: 0.75;">
+      Obra de aficionado no oficial, sin ánimo de lucro.
+      Monster Hunter Rise: Sunbreak y sus imágenes © Capcom Co., Ltd.
+      Iconos vía Kiranico. Datos del códice original.
+    </p>
+  </div>
+
+  <div class="post">
+    <p class="note">El iframe tiene su propio desplazamiento: se puede recorrer el códice entero dentro de la entrada
+    sin salir de la página del blog.</p>
+  </div>
+</main>
+
+</body>
+</html>
