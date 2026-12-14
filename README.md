@@ -3,6 +3,14 @@
 Edición ampliada del códice original, convertida en una página web autocontenida con bestiario ilustrado,
 árboles de armas, armería, simulador de equipo, estadísticas y galería.
 
+## En línea
+
+- **Web:** [https://darkscatstudios.github.io/codice-kamura/](https://darkscatstudios.github.io/codice-kamura/)
+- **Repositorio:** [https://github.com/darkscatstudios/codice-kamura](https://github.com/darkscatstudios/codice-kamura)
+
+La web se publica con **GitHub Pages** directamente desde la rama `main` (carpeta raíz). Cada push a
+`main` actualiza la página automáticamente.
+
 ## Cómo abrirla
 
 Abre **`index.html`** con cualquier navegador moderno (doble clic). No necesita servidor ni conexión:
@@ -17,11 +25,11 @@ python -m http.server 8000
 
 ## Publicar en Blogger
 
-Sí se puede. La vía recomendada es subir el sitio a un hosting estático (Netlify Drop, GitHub Pages o
-Cloudflare Pages) e incrustarlo en una página de Blogger con un iframe. En
-[`BLOGGER.md`](BLOGGER.md) tienes la guía paso a paso y en
-[`blogspot/embed-blogger.html`](blogspot/embed-blogger.html) el bloque listo para pegar. Para ver el
-resultado sin publicar, abre [`blogspot/preview-blogger.html`](blogspot/preview-blogger.html).
+La web ya está publicada en GitHub Pages. Para mostrarla dentro de una página de Blogger, sigue
+[`BLOGGER.md`](BLOGGER.md) y pega el bloque de
+[`blogspot/embed-blogger.html`](blogspot/embed-blogger.html): ya apunta a la URL pública y solo hay que
+copiarlo en la vista HTML de la página. Para ver el resultado sin publicar, abre
+[`blogspot/preview-blogger.html`](blogspot/preview-blogger.html) en local.
 
 ## Contenido
 
@@ -60,12 +68,16 @@ mhrise-codice/
 ├─ assets/               ← fuentes editables (style.css, app.js, data.js)
 ├─ blogspot/             ← bloque para incrustar en Blogger y vista previa
 ├─ BLOGGER.md            ← guía paso a paso para publicarlo en Blogger
-└─ build/                ← scripts de extracción, generación y pruebas
+├─ .gitignore
+└─ README.md
 ```
+
+La carpeta `build/`, con los scripts de extracción, los datos intermedios y las capturas de pruebas, está
+en `.gitignore`: se conserva en el proyecto local pero no se publica en el repositorio.
 
 ## Reconstruir
 
-Los scripts de `build/` documentan la extracción:
+Los scripts de `build/` del proyecto local documentan la extracción:
 
 1. `extract_data.py` — saca el JSON `const D={…}` del HTML original.
 2. `fetch_icons.py` — descarga los iconos de Kiranico a `img/`.
@@ -76,4 +88,5 @@ Los scripts de `build/` documentan la extracción:
 python build/build_site.py
 ```
 
-Los scripts `smoke.js`, `shots.js` y `debug-*.js` son pruebas automatizadas con Edge headless (CDP).
+Las pruebas automatizadas con Edge headless (CDP) son `smoke.js`, `smoke-guide.js`, `smoke-live.js`,
+`final-previews.js`, `guide-shots.js` y `blogger-shot.js`.
