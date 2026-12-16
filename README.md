@@ -67,7 +67,7 @@ mhrise-codice/
 ├─ index.html            ← página final (CSS, datos y JS incrustados)
 ├─ img/
 │  ├─ background.webp     ← ilustración de fondo (fija, con velo de legibilidad)
-│  ├─ awards/            ← 100 iconos de logros (PNG 256×256, de MHRice)
+│  ├─ awards/            ← 100 iconos de logros (WebP 128×128, de MHRice)
 │  ├─ items/              ← iconos de objetos (1 758 archivos; 6 objetos no tienen icono en Kiranico)
 │  ├─ weapons/           ← miniaturas de las 3 925 armas (96×96 WebP)
 │  ├─ large/             ← 78 iconos de monstruos grandes (em*.png)
