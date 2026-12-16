@@ -167,20 +167,175 @@
     "Martillo": { "Tiempo de carga": 3, "Aturdir": 3 },
     "Lanza": { "Guardia mejorada": 3, "Bloqueo agresivo": 3 },
     "Lanza pistola": { "Artillería": 4, "Guardia mejorada": 2, "Bloqueo agresivo": 2, "Recarga": 2 },
-    "Hacha cargada": { "Tiempo de carga": 2, "Artillería": 2, "Guardia mejorada": 2 },
+    "Hacha cargada": { "Tiempo de carga": 2, "Artillería": 2, "Guardia mejorada": 2, "Carga prolongada": 2 },
     "Cornamusa": { "Músico": 5, "Aturdir": 3 },
     "Arco": { "Tiempo de carga": 3, "Tiro extra": 3, "Balística": 2, "Normal/salva+": 2, "Abanico+": 2, "Tiro especial": 2 },
     "Ballesta ligera": { "Balística": 3, "Recarga": 2, "Tiro extra": 2, "Tiro especial": 2, "Normal/salva+": 2, "Abanico+": 2, "Perforante+": 2, "Artillería": 2, "Munición+": 1 },
-    "Ballesta pesada": { "Balística": 3, "Recarga": 2, "Tiro extra": 2, "Tiro especial": 2, "Normal/salva+": 2, "Abanico+": 2, "Perforante+": 2, "Artillería": 2, "Munición+": 1, "Guardia mejorada": 2 },
+    "Ballesta pesada": { "Balística": 3, "Recarga": 2, "Tiro extra": 2, "Tiro especial": 2, "Normal/salva+": 2, "Abanico+": 2, "Perforante+": 2, "Artillería": 2, "Munición+": 1 },
     "Espadas dobles": { "Constitución": 3, "Gasto resistencia": 2 },
-    "Glaive insecto": { "Maestro de cargas": 2, "Aturdir": 2 },
+    "Hacha espada": { "Carga prolongada": 3 },
+    "Glaive insecto": { "Carga prolongada": 3 },
   };
   const SIGNATURE_FILTERS = {
     "Arco": ["Tiempo de carga", "Tiro extra", "Balística", "Normal/salva+", "Abanico+", "Tiro especial"],
     "Ballesta ligera": ["Balística", "Recarga", "Tiro extra", "Tiro especial", "Normal/salva+", "Abanico+", "Perforante+", "Artillería"],
-    "Ballesta pesada": ["Balística", "Recarga", "Tiro extra", "Tiro especial", "Normal/salva+", "Abanico+", "Perforante+", "Artillería", "Guardia mejorada"],
+    "Ballesta pesada": ["Balística", "Recarga", "Tiro extra", "Tiro especial", "Normal/salva+", "Abanico+", "Perforante+", "Artillería"],
     "Lanza": ["Guardia mejorada", "Bloqueo agresivo"],
     "Lanza pistola": ["Artillería", "Recarga", "Guardia mejorada", "Bloqueo agresivo"],
+  };
+
+  /* -------------------------------------------------- manual de la guía */
+  const ITEM_CAT_LABEL = { consume: "Consumible", ammo: "Munición", material: "Material", scrap: "Resto", account: "Entrega", antique: "Hogar" };
+  const ITEM_CAT_PLURAL = { consume: "Consumibles", ammo: "Munición", material: "Materiales", scrap: "Restos", account: "Entregas", antique: "Hogar" };
+  const ITEM_CAT_ORDER = ["consume", "ammo", "material", "scrap", "account", "antique"];
+  const ITEM_SOURCE_NOTES = {
+    "Poción": "Se vende en el mercado (Kagero en la aldea / Maido en la sala de reunión) y también se fabrica con Hierba.",
+    "Antídoto": "Se vende en el mercado y se fabrica con Hierba antídoto.",
+    "Herram. para trampas": "Se compra al mercader (Kagero en la aldea / Maido en la sala de reunión).",
+    "Bomba tranquilizante": "También se vende en el mercado; se fabrica con Hierba somnífera + Paraliseta.",
+    "Red": "Rondine puede vender redes más adelante; también se fabrica con Hiedra + Telaraña.",
+  };
+  const WEAPON_GUIDES = {
+    "Gran espada": {
+      glyph: "大剣", level: "Curva media", tags: ["Cortante", "Daño explosivo"],
+      intro: "El arma del golpe definitivo: lenta, con el mayor daño por impacto y una coreografía sencilla. Si sabes leer al monstruo, cada carga cuenta.",
+      tips: [
+        "Carga el ataque y aprovecha ventanas largas; el corte cargado definitivo es tu gran premio.",
+        "El placaje durante la carga aguanta golpes y conserva la carga: úsalo para no cancelar.",
+        "Envaina a menudo para reposicionarte; moverse y volver a entrar es mejor que fallar un combo largo.",
+        "Busca colas y partes duras: el daño por golpe compensa su velocidad.",
+      ],
+    },
+    "Hacha espada": {
+      glyph: "斬斧", level: "Curva media", tags: ["Cortante", "Combos y frascos"],
+      intro: "Alterna el modo hacha, de más alcance y daño, con el modo espada, más rápido y con frascos. Los frascos añaden explosiones o efectos elementales.",
+      tips: [
+        "Carga los frascos en modo hacha y descárgalos en modo espada; el corte de descarga es tu remate.",
+        "Los combos son largos: aprende a cortar con una evasión o un paso cuando el monstruo se mueva.",
+        "Vigila el medidor de frascos y el filo; el modo espada consume ambos.",
+        "Carga prolongada alarga el estado potenciado de la espada y encaja muy bien con habilidades ofensivas.",
+      ],
+    },
+    "Espada larga": {
+      glyph: "太刀", level: "Curva media", tags: ["Cortante", "Combos fluidos"],
+      intro: "Arma de combos fluidos y gran alcance. Su medidor de espíritu sube el daño y los contraataques premian el timing.",
+      tips: [
+        "Encadena cortes básicos y cortes de espíritu para llenar el medidor; luego gástalo con un corte crítico.",
+        "Los cortes desenvainados y los contraataques son tu herramienta para castigar ataques predecibles.",
+        "Desenfunde veloz es muy valorado para encadenar golpes y esquivar con seguridad.",
+        "Es cómoda para empezar, pero dominar el timing marca la diferencia.",
+      ],
+    },
+    "Espada y escudo": {
+      glyph: "片手", level: "Fácil de aprender", tags: ["Cortante", "Contundente", "Versátil"],
+      intro: "Rápida y ligera: pega, esquiva y usa objetos sin envainar. Su escudo añade daño contundente y la hace única para curar o capturar en pleno combate.",
+      tips: [
+        "Puedes usar objetos con el arma desenvainada: perfecta para curarte o lanzar bombas tranquilizantes en una captura.",
+        "Alterna cortes con golpes de escudo; el escudo aturde y rompe partes, aunque no corta colas.",
+        "Es un arma excelente para elementos y estados por su velocidad de ataque.",
+        "No tiene mucho alcance: elige bien tus ventanas y usa los desplazamientos para acercarte.",
+      ],
+    },
+    "Espadas dobles": {
+      glyph: "双剣", level: "Curva media", tags: ["Cortante", "Elemental y estados"],
+      intro: "La velocidad hecha arma: decenas de cortes y un modo demoníaco que dispara el daño a cambio de estamina. Brilla con elementos y estados.",
+      tips: [
+        "El modo demoníaco desbloquea combos y la danza demoníaca; vigila la estamina y sal con una evasión.",
+        "Constitución y Gasto resistencia, junto a bebidas adecuadas, te permiten mantener la presión.",
+        "Los muchos golpes hacen que el daño elemental y los estados sean muy rentables.",
+        "Tienes que estar pegado al monstruo: elige ventanas seguras y no te encierres en combos largos.",
+      ],
+    },
+    "Martillo": {
+      glyph: "槌", level: "Fácil de aprender", tags: ["Contundente", "Aturdir"],
+      intro: "Golpes cargados que aturden y rompen cabezas. A pesar de su tamaño, te permite moverte mientras cargas.",
+      tips: [
+        "Concéntrate en la cabeza para aturdir; las cargas y los golpes pesados son tu daño principal.",
+        "Cargar mientras te desplazas te da flexibilidad y el ataque tras moverte ayuda a conectar.",
+        "Aturdir y Tiempo de carga son aliados naturales de esta clase.",
+        "No te obsesiones con la cabeza si es peligrosa: también puedes romper otras partes.",
+      ],
+    },
+    "Cornamusa": {
+      glyph: "笛", level: "Curva media", tags: ["Contundente", "Apoyo con melodías"],
+      intro: "Un martillo con canciones: aturde, rompe partes y da buffs al equipo. En Rise puedes moverte mientras tocas, así que no hace falta quedarte quieto.",
+      tips: [
+        "Aprende dos o tres melodías clave para tu grupo en lugar de intentar mantener todas.",
+        "Músico acelera las actuaciones y aumenta el daño de las ondas de sonido; es una habilidad muy recomendable.",
+        "Aturdir refuerza tu faceta de control; Punto débil y los críticos mejoran el daño.",
+        "Puedes atacar y tocar melodías sobre la marcha: aprovéchalo para no perder ritmo.",
+      ],
+    },
+    "Lanza": {
+      glyph: "槍", level: "Curva media", tags: ["Cortante", "Guardia y contraataque"],
+      intro: "La reina de la defensa: guarda, contraataca y estoca sin descanso. Con la guardia y los pasos bien usados, es mucho más ágil de lo que parece.",
+      tips: [
+        "Muchas veces es mejor aguantar con la guardia y responder que esquivar; aprende a usar el contraataque.",
+        "La carga y las estocadas te acercan; el ataque ascendente te ayuda con las partes altas.",
+        "Las habilidades de guardia (Guardia mejorada, Bloqueo agresivo) son muy útiles si te gusta el juego defensivo.",
+        "Tómatelo con calma: la lanza premia la paciencia y los contraataques bien medidos.",
+      ],
+    },
+    "Lanza pistola": {
+      glyph: "銃槍", level: "Curva media", tags: ["Cortante", "Proyectiles y explosiones"],
+      intro: "Una lanza con cañón: combina estocadas, disparos y el fuego de wyvern. Los tipos de proyectil (normal, largo y amplio) cambian mucho el estilo, aunque el códice no registra ese dato.",
+      tips: [
+        "Alterna estocadas y disparos; la recarga y la gestión de proyectiles marcan el ritmo.",
+        "El fuego de wyvern es una bomba de daño con recarga larga: úsalo en ventanas seguras.",
+        "Tiene guardia: puedes jugar defensivo o agresivo según las habilidades que lleves.",
+        "Los disparos añaden daño de fuego que no depende del filo como los cortes.",
+      ],
+    },
+    "Ballesta ligera": {
+      glyph: "軽弩", level: "Curva media", tags: ["Disparo", "Movilidad"],
+      intro: "Ballesta ágil: dispara, recarga y muévete. Las municiones de estado y los disparos rápidos la hacen muy versátil.",
+      tips: [
+        "Elige la munición según el monstruo: normal para daño general, perforante para cuerpos largos, abanico a corta distancia.",
+        "Las municiones de estado (veneno, parálisis, sueño) son muy útiles para apoyar al equipo.",
+        "Recarga en los huecos y no te quedes sin munición; Balística, Recarga y Tiro extra mejoran la comodidad.",
+        "El elemento depende de la munición: el códice muestra ataque y afinidad del arma, no su munición.",
+      ],
+    },
+    "Ballesta pesada": {
+      glyph: "重弩", level: "Curva media", tags: ["Disparo", "Daño máximo"],
+      intro: "Mucho poder de fuego a cambio de movilidad. Es ideal para hacer daño sostenido desde una posición segura.",
+      tips: [
+        "Colócate a distancia y administra bien la munición; recargar cuesta tiempo.",
+        "Aprende el modo especial de tu ballesta y úsalo cuando el monstruo esté controlado.",
+        "No tienes la movilidad de la ligera: elige tus tiros y no te encierres.",
+        "Balística, Recarga y las municiones adecuadas son clave para que el daño no se desperdicie.",
+      ],
+    },
+    "Hacha cargada": {
+      glyph: "盾斧", level: "Avanzado", tags: ["Cortante", "Contundente", "Frascos"],
+      intro: "Espada y escudo que se transforman en hacha. Cargas energía en los frascos y la descargas en estallidos; es de las armas con más techo y más cosas que gestionar.",
+      tips: [
+        "Gestiona los frascos: carga en espada, almacena y descarga en hacha.",
+        "El tipo de frasco importa: impacto aporta aturdimiento y elemento aporta daño elemental.",
+        "Practica las guardias y los contraataques: el hacha cargada castiga mucho si fallas.",
+        "Aprende primero un combo fiable y añade el resto poco a poco.",
+      ],
+    },
+    "Glaive insecto": {
+      glyph: "虫棍", level: "Curva media", tags: ["Cortante", "Movilidad aérea"],
+      intro: "Lanza y compañero insecto. El insecto extrae esencias del monstruo que te potencian y los saltos te dan una movilidad única.",
+      tips: [
+        "Envía al insecto al monstruo y recoge esencias al empezar; mantenlas activas durante el combate.",
+        "Los saltos y ataques aéreos te permiten alcanzar partes altas y esquivar barridos.",
+        "Puedes marcar al monstruo para que el insecto ataque solo; aprovéchalo entre combos.",
+        "Es un arma muy móvil: no te quedes plantado y renueva las esencias cuando caduquen.",
+      ],
+    },
+    "Arco": {
+      glyph: "弓", level: "Curva media", tags: ["Disparo", "Elemental"],
+      intro: "Disparo cargado a distancia con gran daño elemental. Tienes que gestionar estamina, distancia crítica y el tipo de disparo de cada arco.",
+      tips: [
+        "Mantén la distancia crítica y apunta a zonas débiles; los disparos cargados escalan con el nivel de carga.",
+        "Cada arco tiene un tipo de disparo (rápido, abanico o perforante) y revestimientos; el códice no registra esos datos, revísalos en su ficha.",
+        "Constitución y Gasto resistencia te ayudan a no quedarte sin estamina.",
+        "No es un arma de aguantar golpes: dispara, esquiva y vuelve a cargar.",
+      ],
+    },
   };
 
   /* -------------------------------------------------------- navegación */
@@ -312,6 +467,7 @@
       guideBtn.addEventListener("click", () => {
         modal.close();
         guideChooseMonster(slug);
+        guideTab = "monstruo";
         const gq = $("#g-q");
         if (gq) gq.value = "";
         go("caza", { smooth: true });
@@ -325,6 +481,13 @@
   let guideSel = null;
   let guideClass = null;
   let guideFocus = null;
+  let guideTab = "monstruo";
+  let weaponGuideCi = 0;
+  let guia = null;
+  let guiaLoading = null;
+  const objState = { q: "", cat: "all", limit: 48 };
+  const craftState = { q: "", tab: "recetas", limit: 40 };
+  const srcState = { q: "", filter: "all", limit: 50 };
 
   function topGuidePicks(m) {
     const picks = { elemental: null, raw: null, ranged: null };
@@ -611,6 +774,667 @@
     renderGuideTips(m);
   }
 
+  /* ======================================================================
+     MANUAL: carga diferida de objetos y recetas
+     ====================================================================== */
+  function loadGuiaData() {
+    if (guia) return Promise.resolve(guia);
+    if (guiaLoading) return guiaLoading;
+    guiaLoading = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "assets/guia-data.js";
+      s.async = true;
+      s.onload = () => {
+        try {
+          prepareGuiaData(window.GUIA);
+          resolve(guia);
+        } catch (err) {
+          guiaLoading = null;
+          reject(err);
+        }
+      };
+      s.onerror = () => {
+        guiaLoading = null;
+        reject(new Error("No se pudo cargar assets/guia-data.js"));
+      };
+      document.head.appendChild(s);
+    });
+    return guiaLoading;
+  }
+
+  function prepareGuiaData(raw) {
+    if (guia) return guia;
+    const items = raw.items.map((it) => {
+      const catLabel = ITEM_CAT_LABEL[it.c] || "Objeto";
+      const usesTotal = (it.wea?.n || 0) + (it.arm?.n || 0) + (it.dec?.n || 0);
+      const sourceCount = (it.mon?.length || 0) + (it.zon?.length || 0) + (it.que?.length || 0);
+      const equipExamples = [it.wea?.ex, it.arm?.ex, it.dec?.ex].filter(Boolean).flat().map((x) => x[0]).join(" ");
+      return {
+        ...it, catLabel, usesTotal, sourceCount,
+        text: norm(it.n + " " + it.d + " " + catLabel),
+        equipText: norm(it.n + " " + it.d + " " + equipExamples),
+      };
+    });
+    const byId = new Map(items.map((it) => [it.id, it]));
+    const byName = new Map(items.map((it) => [it.n, it]));
+    const recipes = raw.recipes.map((r) => ({
+      ...r,
+      outItem: byId.get(r.outId) || null,
+      ingItems: r.ingIds.map((id) => byId.get(id) || null),
+    }));
+    const recipesByOut = new Map();
+    const recipesByIng = new Map();
+    recipes.forEach((r) => {
+      if (!recipesByOut.has(r.outId)) recipesByOut.set(r.outId, []);
+      recipesByOut.get(r.outId).push(r);
+      [...new Set(r.ingIds.filter(Boolean))].forEach((id) => {
+        if (!recipesByIng.has(id)) recipesByIng.set(id, []);
+        recipesByIng.get(id).push(r);
+      });
+    });
+    items.forEach((it) => {
+      it.recipesOut = recipesByOut.get(it.id) || [];
+      it.recipesIng = recipesByIng.get(it.id) || [];
+    });
+    const byNameSorted = [...items].sort((a, b) => a.n.localeCompare(b.n, "es"));
+    const equipItems = items.filter((it) => it.usesTotal > 0)
+      .sort((a, b) => b.usesTotal - a.usesTotal || a.n.localeCompare(b.n, "es"));
+    const cats = Object.fromEntries(ITEM_CAT_ORDER.map((c) => [c, items.filter((it) => it.c === c).length]));
+    const counts = {
+      total: items.length, cats,
+      mon: items.filter((it) => it.mon?.length).length,
+      zon: items.filter((it) => it.zon?.length).length,
+      que: items.filter((it) => it.que?.length).length,
+      recipe: items.filter((it) => it.recipesOut.length).length,
+      equip: equipItems.length,
+      noSource: items.filter((it) => !it.sourceCount).length,
+      noDirect: items.filter((it) => !it.sourceCount && !it.recipesOut.length).length,
+    };
+    guia = { items, byId, byName, byNameSorted, recipes, recipesByOut, recipesByIng, equipItems, counts };
+    return guia;
+  }
+
+  function itemIconHTML(item, cls = "", size = 48) {
+    if (!item || !item.icon) return "";
+    return `<img class="${cls}" src="${esc(item.icon)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`;
+  }
+
+  function itemLinkHTML(item, suffix = "") {
+    if (!item) return "";
+    return `<button class="itemlink" type="button" data-item="${esc(item.id)}">${itemIconHTML(item, "il-ico", 20)}<span>${esc(item.n)}</span>${suffix ? `<span class="il-qty">${esc(suffix)}</span>` : ""}</button>`;
+  }
+
+  function itemBadgeChips(item) {
+    const parts = [];
+    if (item.recipesOut.length) parts.push(`<span class="chip">Receta</span>`);
+    if (item.recipesIng.length) parts.push(`<span class="chip">Ingrediente</span>`);
+    if (item.usesTotal) parts.push(`<span class="chip">Crafteo de equipo</span>`);
+    if (item.sourceCount) parts.push(`<span class="chip">${item.sourceCount} fuente${item.sourceCount === 1 ? "" : "s"}</span>`);
+    return parts.join("");
+  }
+
+  function itemRowHTML(item, extra = "") {
+    return `<button class="itemrow" type="button" data-item="${esc(item.id)}">
+      <span class="iico-wrap">${itemIconHTML(item, "iico", 48)}</span>
+      <span class="imain">
+        <span class="itop"><b>${esc(item.n)}</b><span class="chip">${esc(item.catLabel)}</span></span>
+        <span class="idesc">${esc(item.d)}</span>
+        <span class="chips">${itemBadgeChips(item)}${extra}</span>
+      </span>
+      <span class="iarrow" aria-hidden="true">›</span>
+    </button>`;
+  }
+
+  function recipeLineHTML(r) {
+    const outName = r.outItem ? itemLinkHTML(r.outItem, "x" + r.qty) : `<span class="chip">${esc(r.out)} x${r.qty}</span>`;
+    const ings = r.ing.map((name, i) => {
+      const it = guia.byId.get(r.ingIds[i]);
+      return it ? itemLinkHTML(it) : `<span class="chip">${esc(name)}</span>`;
+    }).join(`<span class="rplus">+</span>`);
+    return `<div class="recipe-line"><span class="rresult">${outName}</span><span class="req">=</span><span class="rings">${ings}</span></div>`;
+  }
+
+  function sourceBlockHTML(title, rows, headers) {
+    const first = rows.slice(0, 10);
+    const rest = rows.slice(10);
+    const table = (rs) => `<div class="tw"><table><thead><tr>${headers.map((h, i) => `<th${i === headers.length - 1 ? ' class="num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rs.map((r) => `<tr>${r.slice(0, headers.length).map((c, i) => `<td${i === headers.length - 1 ? ' class="num"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="src-block">
+      <div class="src-title">${esc(title)} <span class="m">${rows.length} fuente${rows.length === 1 ? "" : "s"}</span></div>
+      ${table(first)}
+      ${rest.length ? `<details class="src-more"><summary>Ver todas las fuentes (${rows.length})</summary>${table(rest)}</details>` : ""}
+    </div>`;
+  }
+
+  function itemModalHTML(item) {
+    const recOut = item.recipesOut;
+    const recIn = item.recipesIng;
+    const sections = [];
+    if (recOut.length) {
+      sections.push(`<section><h4 class="g-h">Receta</h4><div class="recipe-list">${recOut.map(recipeLineHTML).join("")}</div></section>`);
+    }
+    if (recIn.length) {
+      const results = [...new Map(recIn.map((r) => [r.outId, r])).values()];
+      sections.push(`<section><h4 class="g-h">Se usa como ingrediente</h4><div class="item-links">${results.map((r) => itemLinkHTML(r.outItem, "x" + r.qty)).join("")}</div></section>`);
+    }
+    if (item.usesTotal) {
+      const useRow = (label, data) => !data ? "" : `<div class="row"><span class="k">${label} (${data.n})</span><span class="chips">${data.ex.map(([n, q]) => `<span class="chip">${esc(n)}${q ? " · " + esc(q) : ""}</span>`).join("")}${data.n > data.ex.length ? `<span class="chip">+${data.n - data.ex.length} más</span>` : ""}</span></div>`;
+      sections.push(`<section><h4 class="g-h">Crafteo de equipo</h4><div class="rows">${useRow("Armas", item.wea)}${useRow("Armaduras", item.arm)}${useRow("Adornos", item.dec)}</div></section>`);
+    }
+    const src = [];
+    if (item.mon?.length) src.push(sourceBlockHTML("Monstruos", item.mon, ["Monstruo", "Rango", "Vía", "Cant.", "Prob."]));
+    if (item.zon?.length) src.push(sourceBlockHTML("Zonas", item.zon, ["Localización", "Rango", "Cant.", "Prob."]));
+    if (item.que?.length) src.push(sourceBlockHTML("Misiones", item.que, ["Misión", "Tipo", "Cant.", "Prob."]));
+    const note = ITEM_SOURCE_NOTES[item.n];
+    const noSource = item.recipesOut.length
+      ? "No hay una fuente directa registrada; se fabrica con la receta de arriba."
+      : "Kiranico no registra una fuente directa para este objeto. Puede obtenerse por compra, trueque o recolección en el juego; revisa su ficha.";
+    const sourceHTML = `<section>
+      <h4 class="g-h">Dónde conseguirlo</h4>
+      ${note ? `<p class="note">${esc(note)}</p>` : ""}
+      ${src.length ? src.join("") : `<p class="note">${noSource}</p>`}
+      <p class="g-sub" style="margin-top:8px">Fuentes según Kiranico (v16.0.0). Las probabilidades cambian con el rango y las condiciones de la misión.</p>
+    </section>`;
+    return `
+      <button class="btn solid close" data-close aria-label="Cerrar ficha">✕</button>
+      <div class="ihead">
+        <div class="ihead-ico">${itemIconHTML(item, "", 96)}</div>
+        <div>
+          <span class="chip" style="margin-bottom:6px">${esc(item.catLabel)}</span>
+          <h3>${esc(item.n)}</h3>
+          <p class="kind">${esc(item.d)}</p>
+        </div>
+      </div>
+      <div class="mbody">
+        ${sections.join("")}
+        ${sourceHTML}
+        <div class="filters" style="padding:0;margin:0">
+          <a class="btn solid" href="https://mhrise.kiranico.com/es/data/items/${esc(item.id)}" target="_blank" rel="noopener">Ver en Kiranico ↗</a>
+          <button class="btn" type="button" data-close>Cerrar</button>
+        </div>
+      </div>`;
+  }
+
+  function openItem(id) {
+    if (!guia) {
+      openModal(`<div class="pad" style="padding:32px"><p>Cargando la ficha del objeto…</p></div>`);
+      loadGuiaData().then(() => {
+        const item = guia.byId.get(id);
+        if (item && modal.open) openModal(itemModalHTML(item));
+      }).catch(() => {
+        if (modal.open) modal.close();
+        toast("No se pudieron cargar los datos de objetos.");
+      });
+      return;
+    }
+    const item = guia.byId.get(id);
+    if (!item) { toast("Objeto no encontrado"); return; }
+    openModal(itemModalHTML(item));
+  }
+
+  /* ======================================================================
+     MANUAL: captura de monstruos
+     ====================================================================== */
+  function renderGuideCaptura(panel) {
+    panel.dataset.built = "1";
+    const uncapturable = D.m.filter((m) => m.t === "Dragón anciano" || /Apex/i.test(m.n));
+    const elders = uncapturable.filter((m) => m.t === "Dragón anciano");
+    const apex = uncapturable.filter((m) => /Apex/i.test(m.n));
+    const large = D.m.filter(isLarge).length;
+    const chip = (m) => `<button class="chip" type="button" data-g-open-monster="${m.slug}">${esc(m.n)}</button>`;
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">捕獲指南</span><h2>Cómo capturar monstruos</h2></div>
+        <p>Capturar es más rápido que cazar y cambia las recompensas. La regla es sencilla: debilita, atrapa y tranquiliza.
+        Aquí tienes el proceso, las recetas y lo que no se puede capturar.</p>
+      </div>
+      <div class="stepgrid">
+        <article class="panel pad stepcard"><span class="stepn">1</span><h4>Debilita al monstruo</h4>
+          <p>Baja su salud hasta que <b>cojee</b> al huir. En el mapa aparece un <b>icono azul con una calavera</b> junto a su icono (arriba a la derecha).
+          Tu Palico también avisará cuando esté listo para capturar.</p></article>
+        <article class="panel pad stepcard"><span class="stepn">2</span><h4>Lleva trampa y tranquilizantes</h4>
+          <p>Necesitas una <b>trampa</b> (eléctrica o de escollo) y <b>dos bombas tranquilizantes</b>. Con ballesta también puedes usar
+          <b>D. tranquilizante</b>. Lleva una trampa de cada tipo si quieres margen.</p></article>
+        <article class="panel pad stepcard"><span class="stepn">3</span><h4>Atrapa y tranquiliza</h4>
+          <p>Coloca la trampa cuando el monstruo esté en el suelo y pase por encima. Con la trampa activa, lanza <b>dos bombas tranquilizantes</b>
+          (o dispara dos veces D. tranquilizante) y espera la captura.</p></article>
+      </div>
+      <div class="capture-cols">
+        <section class="panel pad">
+          <h3 class="g-h">Recetas para capturar</h3>
+          <p class="g-sub">Las recetas se hacen desde el menú de objetos. Toca un objeto para ver su ficha.</p>
+          <div class="capture-recipe">
+            <div class="cr-head"><span class="chip">Trampa eléctrica</span><span class="cr-eq">=</span>
+              ${captureItemButton("184957168", "Herram. para trampas")}<span class="rplus">+</span>${captureItemButton("1006927671", "Electrobicho")}</div>
+            <div class="cr-head"><span class="chip">Trampa de escollo</span><span class="cr-eq">=</span>
+              ${captureItemButton("184957168", "Herram. para trampas")}<span class="rplus">+</span>${captureItemButton("2064735379", "Red")}</div>
+            <div class="cr-sub">La Red se fabrica con ${captureItemButton("1068965621", "Hiedra")} <span class="rplus">+</span> ${captureItemButton("1362963516", "Telaraña")}.</div>
+            <div class="cr-head"><span class="chip">Bomba tranquilizante</span><span class="cr-eq">=</span>
+              ${captureItemButton("948457194", "Hierba somnífera")}<span class="rplus">+</span>${captureItemButton("203036901", "Paraliseta")}</div>
+            <div class="cr-head"><span class="chip">D. tranquilizante</span><span class="cr-eq">=</span>
+              ${captureItemButton("776765444", "Bomba tranquilizante")}<span class="rplus">+</span>${captureItemButton("931792983", "D normal nv1")}</div>
+          </div>
+          <p class="note">La <b>Herramienta para trampas</b> se compra al mercader (Kagero en la aldea o Maido en la sala de reunión).
+          Las bombas tranquilizantes también pueden comprarse a Kagero; Rondine puede vender redes más adelante.</p>
+        </section>
+        <section class="panel pad">
+          <h3 class="g-h">Antes de lanzar la trampa</h3>
+          <ul class="guide-ul">
+            <li>Si el monstruo está volando, cavando o fuera de alcance, espera a que toque el suelo.</li>
+            <li>El orden entre tranquilizantes y trampa no importa: deben coincidir la salud baja, la trampa y las dos dosis de tranquilizante.</li>
+            <li>Los monstruos ganan resistencia a las trampas: cada captura/control con trampa dura menos. Si ya ha comido muchas, aplica primero las dos bombas y luego la trampa.</li>
+            <li>Solo puedes tener una trampa activa de cada tipo a la vez; no desperdicies otra del mismo tipo.</li>
+            <li>Si el monstruo no reacciona a una trampa, prueba la otra: algunos tienen inmunidades o estados especiales.</li>
+            <li>En misiones de <b>captura</b> debes capturar; en las de <b>caza</b> puedes capturar o abatir. En las de <b>abatir</b>, capturar no cuenta.</li>
+          </ul>
+        </section>
+      </div>
+      <div class="capture-cols" style="margin-top:16px">
+        <section class="panel pad">
+          <h3 class="g-h">¿Capturar o cazar?</h3>
+          <div class="capture-compare">
+            <div><span class="tlab">Capturar</span><ul class="guide-ul">
+              <li>Termina la caza antes.</li>
+              <li>Cambia las recompensas de talla por <b>recompensas de captura</b>, con más probabilidad de materiales raros.</li>
+              <li>Puede dar de 2 a 3 recompensas; <b>Maestro capturas</b> aumenta la probabilidad de recompensas extra.</li>
+              <li>Obligatorio en misiones de captura.</li>
+            </ul></div>
+            <div><span class="tlab">Cazar</span><ul class="guide-ul">
+              <li>Puedes tallar el cuerpo (3 veces en monstruos normales; 4 en ancianos, que no se capturan).</li>
+              <li>Algunos materiales solo salen de tallar o tienen mejor probabilidad al abatir.</li>
+              <li>Tienes más tiempo para romper partes y cortar la cola.</li>
+              <li>Obligatorio en misiones de abatir y en monstruos no capturables.</li>
+            </ul></div>
+          </div>
+          <p class="note">Las probabilidades exactas de cada material están en las notas del cazador y en la ficha de cada objeto dentro de esta guía.</p>
+        </section>
+        <section class="panel pad">
+          <h3 class="g-h">No se pueden capturar</h3>
+          <p class="g-sub">De los ${large} monstruos grandes del códice, estos ${uncapturable.length} no se capturan:
+          <b>${elders.length} Dragones ancianos</b> y <b>${apex.length} Apex</b>. Las trampas no funcionan con ellos.</p>
+          <div class="chips" style="margin-bottom:10px">${elders.map(chip).join("")}</div>
+          <div class="chips" style="margin-bottom:12px">${apex.map(chip).join("")}</div>
+          <p class="note"><b>Sunbreak:</b> los monstruos afligidos de las misiones de anomalía tampoco se pueden capturar.
+          Los monstruos pequeños no se capturan: se abaten. <button class="linkbtn" type="button" data-item="776765444">Ver la bomba tranquilizante</button></p>
+        </section>
+      </div>
+      <p class="note">Resumen basado en las mecánicas de Monster Hunter Rise: Sunbreak; para más detalle consulta la guía de captura de
+      <a href="https://game8.co/games/Monster-Hunter-Rise/archives/324793" target="_blank" rel="noopener">Game8</a> y la
+      <a href="https://www.nintendo.com/en-gb/News/2021/March/MONSTER-HUNTER-RISE-Guide-Hunting-1945195.html" target="_blank" rel="noopener">guía de Nintendo</a>.</p>
+    `;
+  }
+
+  function captureItemButton(id, name) {
+    return `<button class="itemlink" type="button" data-item="${id}"><img class="il-ico" src="img/items/${id}.png" alt="" width="20" height="20" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(name)}</span></button>`;
+  }
+
+  /* ======================================================================
+     MANUAL: tutorial de las 14 armas
+     ====================================================================== */
+  function classRawTop(ci, n = 3) {
+    const list = maxRarityWeaponList(ci).list;
+    return [...list].sort((a, b) => (b.attack + b.affinity * 0.8) - (a.attack + a.affinity * 0.8) || b.attack - a.attack || a.i - b.i).slice(0, n);
+  }
+
+  function classElementTop(ci) {
+    const list = maxRarityWeaponList(ci).list;
+    const out = [];
+    for (const [key, label] of [["fuego", "Fuego"], ["agua", "Agua"], ["rayo", "Rayo"], ["hielo", "Hielo"], ["dragon", "Dragón"]]) {
+      const cands = list.map((x) => ({ x, v: x.elements.find((e) => e.key === key)?.value || 0 })).filter((o) => o.v > 0);
+      if (!cands.length) continue;
+      cands.sort((a, b) => (b.x.attack + b.x.affinity * 0.65 + b.v * 1.6) - (a.x.attack + a.x.affinity * 0.65 + a.v * 1.6) || b.v - a.v);
+      out.push({ key, label, item: cands[0].x, value: cands[0].v });
+    }
+    return out;
+  }
+
+  function renderGuideArmas(panel) {
+    panel.dataset.built = "1";
+    if (!D.w[weaponGuideCi]) weaponGuideCi = 0;
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">武器指南</span><h2>Tutorial de armas</h2></div>
+        <p>Las 14 clases: cómo se juegan, sus puntos fuertes y las mejores armas del códice. Elige una clase en la lista;
+        los rankings usan ataque, afinidad y elemento de las armas de rareza máxima, y los datos de cada arma se abren al pulsarla.</p>
+      </div>
+      <div class="weapon-layout">
+        <div class="wtypes panel" id="wg-types" role="tablist" aria-label="Clase de arma">
+          ${D.w.map((w, i) => {
+            const g = WEAPON_GUIDES[w.n] || {};
+            return `<button class="wtype" data-wg="${i}" type="button" role="tab" aria-current="${i === weaponGuideCi}"><span>${esc(w.n)}</span><span class="n">${esc(g.glyph || "")}</span></button>`;
+          }).join("")}
+        </div>
+        <div id="wg-detail"></div>
+      </div>`;
+    renderWeaponGuideDetail();
+  }
+
+  function renderWeaponGuideDetail() {
+    const box = $("#wg-detail");
+    if (!box) return;
+    const ci = weaponGuideCi;
+    const W = D.w[ci];
+    if (!W) return;
+    const g = WEAPON_GUIDES[W.n] || { glyph: "", level: "", tags: [], intro: "", tips: [] };
+    const raw = classRawTop(ci, 3);
+    const elems = classElementTop(ci);
+    const weights = buildWeights(ci, "raw", null, null);
+    const skills = Object.entries(weights).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, 8);
+    const row = (x, tag) => `<button class="altw wg-row" type="button" data-open-weapon="${ci}:${x.i}">
+      <span><b>${esc(x.w.n)}</b><small>${esc(tag)} · Ataque ${x.attack} · Afinidad ${x.affinity}% · ${esc(x.elementRaw || "sin elemento")}</small></span>
+      <span>Ver ↗</span>
+    </button>`;
+    const isGun = W.n === "Ballesta ligera" || W.n === "Ballesta pesada";
+    const noElementNote = isGun
+      ? `<p class="note">Las ballestas no tienen un elemento fijo en el códice: el daño elemental depende de la munición. El ranking muestra ataque y afinidad; revisa los tipos de munición en la ficha de cada arma.</p>`
+      : "";
+    const elemsHTML = elems.length
+      ? `<div class="wg-elems">${elems.map((e) => row(e.item, "Elemento " + e.label.toLowerCase())).join("")}</div>`
+      : (isGun ? noElementNote : `<div class="empty" style="padding:16px">Sin armas elementales en rareza 10.</div>`);
+    box.innerHTML = `
+      <article class="panel pad wg-detail">
+        <header class="wg-head">
+          <div class="wg-seal" aria-hidden="true">${esc(g.glyph || "")}</div>
+          <div>
+            <h3>${esc(W.n)}</h3>
+            <div class="chips">${(g.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}${g.level ? `<span class="chip">${esc(g.level)}</span>` : ""}</div>
+          </div>
+        </header>
+        <p class="wg-intro">${esc(g.intro || "")}</p>
+        <div class="wg-cols">
+          <section>
+            <h4 class="wg-h">Cómo se juega</h4>
+            <ul class="guide-ul">${(g.tips || []).map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+          </section>
+          <section>
+            <h4 class="wg-h">Habilidades recomendadas</h4>
+            <div class="chips">${skills.map(([name]) => `<span class="chip prio">${esc(name)}</span>`).join("")}</div>
+            <p class="g-sub" style="margin-top:8px">Base para daño puro. En builds elementales añade Elemento crítico, Aprovechar elemento y Ataque del elemento que uses.</p>
+          </section>
+        </div>
+        <h4 class="wg-h">Mejores armas de la clase <span class="wg-small">rareza 10</span></h4>
+        <div class="wg-best">
+          <div>
+            <div class="wg-sub">Top 3 de daño puro</div>
+            ${raw.map((x) => row(x, "Daño puro")).join("") || `<div class="empty" style="padding:16px">Sin datos</div>`}
+          </div>
+          <div>
+            <div class="wg-sub">Mejor arma elemental</div>
+            ${elemsHTML}
+          </div>
+        </div>
+        <div class="filters" style="padding:0;margin:16px 0 0">
+          <button class="btn" type="button" data-go="armas">Abrir árbol de armas</button>
+          <a class="btn" target="_blank" rel="noopener" href="https://mhrise.kiranico.com/es/data/weapons?view=${ci}">Ver armas en Kiranico ↗</a>
+        </div>
+        <p class="note">Ranking orientativo calculado con ataque, afinidad y valor elemental de las armas de rareza máxima del códice.
+        No contempla filo, ranuras, tipo de frasco, proyectil ni munición; para una recomendación contra un monstruo concreto usa la pestaña «Por monstruo».</p>
+      </article>`;
+  }
+
+  /* ======================================================================
+     MANUAL: objetos, recetas y fuentes
+     ====================================================================== */
+  function renderGuideObjects(panel) {
+    panel.dataset.built = "1";
+    objState.q = "";
+    objState.cat = "all";
+    objState.limit = 48;
+    const catButtons = [`<button class="chip" type="button" data-objcat="all">Todos <span class="n">${guia.counts.total}</span></button>`]
+      .concat(ITEM_CAT_ORDER.map((c) => `<button class="chip" type="button" data-objcat="${c}">${esc(ITEM_CAT_PLURAL[c])} <span class="n">${guia.counts.cats[c]}</span></button>`))
+      .join("");
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">道具図鑑</span><h2>Objetos y su utilidad</h2></div>
+        <p>Los ${guia.counts.total} objetos del códice con su descripción de juego. Los iconos y datos vienen de Kiranico.
+        Toca cualquier objeto para ver su receta, para qué equipo se usa y dónde conseguirlo.</p>
+      </div>
+      <div class="panel pad">
+        <div class="filters" style="padding:0;background:none;border:0;box-shadow:none">
+          <label class="grow">Buscar objeto
+            <input id="gobj-q" type="search" placeholder="Poción, Miel, Escama de Rathalos, gema…" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <div class="chips" id="gobj-cats" role="group" aria-label="Categorías de objetos">${catButtons}</div>
+        <p class="g-sub" style="margin-top:10px">Receta: se fabrica · Ingrediente: se usa en una receta · Crafteo de equipo: armas, armaduras o adornos</p>
+        <p class="count" id="gobj-count" aria-live="polite"></p>
+        <div class="item-results" id="gobj-results"></div>
+        <div class="result-bar" id="gobj-morebar" style="display:none">
+          <span class="m" id="gobj-morelabel"></span>
+          <button class="btn" type="button" data-objmore>Mostrar más</button>
+        </div>
+      </div>`;
+    renderObjectsResults();
+  }
+
+  function renderObjectsResults() {
+    const box = $("#gobj-results");
+    if (!box) return;
+    const q = norm(objState.q);
+    const list = guia.byNameSorted.filter((it) => (objState.cat === "all" || it.c === objState.cat) && (!q || it.text.includes(q)));
+    $$("#gobj-cats [data-objcat]").forEach((b) => {
+      const on = b.dataset.objcat === objState.cat;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const shown = list.slice(0, objState.limit);
+    const count = $("#gobj-count");
+    if (count) count.innerHTML = `<b>${list.length}</b> objeto${list.length === 1 ? "" : "s"}${objState.cat !== "all" ? ` en ${esc(ITEM_CAT_PLURAL[objState.cat])}` : ""}`;
+    box.innerHTML = shown.length
+      ? shown.map((it) => itemRowHTML(it)).join("")
+      : `<div class="empty">Ningún objeto coincide con la búsqueda.</div>`;
+    const bar = $("#gobj-morebar");
+    if (bar) {
+      defaultMoreBar(bar, list.length, shown.length, "#gobj-morelabel");
+    }
+  }
+
+  function defaultMoreBar(bar, total, shown, labelSel) {
+    if (total > shown) {
+      bar.style.display = "";
+      const lbl = $(labelSel);
+      if (lbl) lbl.textContent = `Mostrando ${shown} de ${total}`;
+    } else {
+      bar.style.display = "none";
+    }
+  }
+
+  function renderGuideCrafteo(panel) {
+    panel.dataset.built = "1";
+    craftState.q = "";
+    craftState.limit = 40;
+    if (!["recetas", "equipo"].includes(craftState.tab)) craftState.tab = "recetas";
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">錬金・工作</span><h2>Crafteo: recetas y materiales</h2></div>
+        <p>Qué se fabrica con qué y qué materiales sirven para el herrero. Las recetas de objetos salen de la lista de fórmulas de Kiranico;
+        los materiales de equipo indican en cuántas armas, armaduras y adornos se usa cada objeto.</p>
+      </div>
+      <div class="panel pad">
+        <div class="subtabs" id="gcraft-tabs" role="tablist" aria-label="Tipo de crafteo">
+          <button class="subtab" type="button" role="tab" data-craft-tab="recetas">Recetas de objetos (${guia.recipes.length})</button>
+          <button class="subtab" type="button" role="tab" data-craft-tab="equipo">Materiales de equipo (${guia.equipItems.length})</button>
+        </div>
+        <div class="filters" style="padding:0;background:none;border:0;box-shadow:none">
+          <label class="grow"><span id="gcraft-qlabel">Buscar receta</span>
+            <input id="gcraft-q" type="search" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <p class="count" id="gcraft-count" aria-live="polite"></p>
+        <div id="gcraft-results"></div>
+        <div class="result-bar" id="gcraft-morebar" style="display:none">
+          <span class="m" id="gcraft-morelabel"></span>
+          <button class="btn" type="button" data-craftmore>Mostrar más</button>
+        </div>
+        <p class="note">Recetas y materiales según Kiranico. Los materiales de equipo son los que aparecen en la fabricación de armas,
+        armaduras o adornos del códice; la ficha de cada uno muestra ejemplos y el enlace a Kiranico para la lista completa.</p>
+      </div>`;
+    renderCraftResults();
+  }
+
+  function renderCraftResults() {
+    const box = $("#gcraft-results");
+    if (!box) return;
+    $$("#gcraft-tabs [data-craft-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.craftTab === craftState.tab)));
+    const q = norm(craftState.q);
+    const input = $("#gcraft-q");
+    const qlabel = $("#gcraft-qlabel");
+    if (input) input.placeholder = craftState.tab === "recetas" ? "Resultado o ingrediente (Poción, Miel…)" : "Material, arma o armadura (Hierro, Rathalos…)";
+    if (qlabel) qlabel.textContent = craftState.tab === "recetas" ? "Buscar receta" : "Buscar material de equipo";
+    let list;
+    let renderItem;
+    if (craftState.tab === "recetas") {
+      list = guia.recipes.filter((r) => !q || norm(r.out + " " + r.ing.join(" ")).includes(q));
+      renderItem = (r) => `<article class="recipecard">${recipeLineHTML(r)}</article>`;
+    } else {
+      list = guia.equipItems.filter((it) => !q || it.equipText.includes(q));
+      renderItem = (it) => {
+        const bits = [];
+        if (it.wea?.n) bits.push(`<span class="chip">${it.wea.n} arma${it.wea.n === 1 ? "" : "s"}</span>`);
+        if (it.arm?.n) bits.push(`<span class="chip">${it.arm.n} armadura${it.arm.n === 1 ? "" : "s"}</span>`);
+        if (it.dec?.n) bits.push(`<span class="chip">${it.dec.n} adorno${it.dec.n === 1 ? "" : "s"}</span>`);
+        return itemRowHTML(it, bits.join(""));
+      };
+    }
+    const shown = list.slice(0, craftState.limit);
+    const count = $("#gcraft-count");
+    if (count) count.innerHTML = `<b>${list.length}</b> ${craftState.tab === "recetas" ? `receta${list.length === 1 ? "" : "s"}` : `material${list.length === 1 ? "" : "es"} de equipo`}`;
+    if (!shown.length) box.innerHTML = `<div class="empty">No hay resultados para esa búsqueda.</div>`;
+    else if (craftState.tab === "recetas") box.innerHTML = `<div class="recipegrid">${shown.map(renderItem).join("")}</div>`;
+    else box.innerHTML = `<div class="item-results">${shown.map(renderItem).join("")}</div>`;
+    const bar = $("#gcraft-morebar");
+    if (bar) defaultMoreBar(bar, list.length, shown.length, "#gcraft-morelabel");
+  }
+
+  function renderGuideConseguir(panel) {
+    panel.dataset.built = "1";
+    srcState.q = "";
+    srcState.limit = 50;
+    if (!["all", "mon", "zon", "que", "recipe", "nodirect"].includes(srcState.filter)) srcState.filter = "all";
+    const b = (name) => {
+      const it = guia.byName.get(name);
+      return it ? itemLinkHTML(it) : "";
+    };
+    const filters = [
+      ["all", "Todos", guia.counts.total],
+      ["mon", "Monstruos", guia.counts.mon],
+      ["zon", "Zonas", guia.counts.zon],
+      ["que", "Misiones", guia.counts.que],
+      ["recipe", "Recetas", guia.counts.recipe],
+      ["nodirect", "Sin fuente ni receta", guia.counts.noDirect],
+    ].map(([k, label, n]) => `<button class="chip" type="button" data-srcfilter="${k}">${esc(label)} <span class="n">${n}</span></button>`).join("");
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">入手ガイド</span><h2>Dónde conseguir cosas</h2></div>
+        <p>Busca un objeto y mira de dónde sale: monstruos, zonas de recolección, misiones o recetas.
+        Los datos de fuentes vienen de Kiranico; la tienda no figura allí, así que las compras conocidas se indican en la ficha.</p>
+      </div>
+      <div class="panel pad" style="margin-bottom:16px">
+        <h3 class="g-h">Tipos de fuente</h3>
+        <div class="tips-grid">
+          <div><span class="tlab">Monstruos</span><p class="g-sub">Tallas, capturas, roturas de parte, caídas, recogidas de Palico y montura wyvern.</p>
+            <button class="btn" type="button" data-srcfilter="mon">Ver objetos (${guia.counts.mon})</button></div>
+          <div><span class="tlab">Localizaciones</span><p class="g-sub">Minerales, insectos, huesos u otros objetos de mapa y rango. Kiranico registra ${guia.counts.zon} objetos con zona.</p>
+            <button class="btn" type="button" data-srcfilter="zon">Ver objetos (${guia.counts.zon})</button></div>
+          <div><span class="tlab">Misiones</span><p class="g-sub">Recompensas comunes, adicionales y de objetivo de las misiones.</p>
+            <button class="btn" type="button" data-srcfilter="que">Ver objetos (${guia.counts.que})</button></div>
+          <div><span class="tlab">Recetas</span><p class="g-sub">Objetos que se fabrican con ingredientes; la mayoría de consumibles, munición y viales.</p>
+            <button class="btn" type="button" data-srcfilter="recipe">Ver objetos (${guia.counts.recipe})</button></div>
+          <div><span class="tlab">Tienda y mercaderes</span><p class="g-sub">Kagero (aldea) y Maido (sala de reunión) venden suministros; Rondine puede vender redes más adelante.</p>
+            <div class="chips">${b("Herram. para trampas")}${b("Bomba tranquilizante")}${b("Red")}</div></div>
+        </div>
+        <p class="note">Kiranico no registra la tienda como fuente; las notas de compra se añaden en la ficha cuando se conocen.
+        Las probabilidades cambian con el rango y las condiciones de la misión.</p>
+      </div>
+      <div class="panel pad">
+        <div class="filters" style="padding:0;background:none;border:0;box-shadow:none">
+          <label class="grow">Buscar objeto
+            <input id="gsrc-q" type="search" placeholder="Poción, Electrobicho, Escama de Rathalos…" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <div class="chips" id="gsrc-filters" role="group" aria-label="Filtrar por tipo de fuente">${filters}</div>
+        <p class="count" id="gsrc-count" aria-live="polite"></p>
+        <div class="item-results" id="gsrc-results"></div>
+        <div class="result-bar" id="gsrc-morebar" style="display:none">
+          <span class="m" id="gsrc-morelabel"></span>
+          <button class="btn" type="button" data-srcmore>Mostrar más</button>
+        </div>
+      </div>`;
+    renderSourceResults();
+  }
+
+  function sourceMatches(it, filter) {
+    if (filter === "mon") return !!it.mon?.length;
+    if (filter === "zon") return !!it.zon?.length;
+    if (filter === "que") return !!it.que?.length;
+    if (filter === "recipe") return !!it.recipesOut.length;
+    if (filter === "nodirect") return !it.sourceCount && !it.recipesOut.length;
+    return true;
+  }
+
+  function renderSourceResults() {
+    const box = $("#gsrc-results");
+    if (!box) return;
+    const q = norm(srcState.q);
+    const list = guia.byNameSorted.filter((it) => sourceMatches(it, srcState.filter) && (!q || it.text.includes(q)));
+    $$("#gsrc-filters [data-srcfilter]").forEach((b) => {
+      const on = b.dataset.srcfilter === srcState.filter;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const shown = list.slice(0, srcState.limit);
+    const count = $("#gsrc-count");
+    if (count) count.innerHTML = `<b>${list.length}</b> objeto${list.length === 1 ? "" : "s"}`;
+    box.innerHTML = shown.length
+      ? shown.map((it) => itemRowHTML(it)).join("")
+      : `<div class="empty">Ningún objeto coincide con el filtro.</div>`;
+    const bar = $("#gsrc-morebar");
+    if (bar) defaultMoreBar(bar, list.length, shown.length, "#gsrc-morelabel");
+  }
+
+  function ensureDataPanel(tab, panel) {
+    if (panel.dataset.built === "1" || panel.dataset.loading === "1") return;
+    if (guia) {
+      renderGuideDataPanel(tab, panel);
+      panel.dataset.built = "1";
+      return;
+    }
+    panel.dataset.loading = "1";
+    panel.innerHTML = `<div class="empty">Cargando objetos y recetas del códice…</div>`;
+    loadGuiaData().then(() => {
+      panel.dataset.loading = "";
+      if (guideTab === tab) {
+        renderGuideDataPanel(tab, panel);
+        panel.dataset.built = "1";
+      }
+    }).catch(() => {
+      panel.dataset.loading = "";
+      panel.innerHTML = `<div class="empty">No se pudieron cargar los datos de objetos. Comprueba que <code>assets/guia-data.js</code> esté junto a la página y vuelve a abrir esta pestaña.</div>`;
+    });
+  }
+
+  function renderGuideDataPanel(tab, panel) {
+    if (tab === "objetos") renderGuideObjects(panel);
+    else if (tab === "crafteo") renderGuideCrafteo(panel);
+    else if (tab === "conseguir") renderGuideConseguir(panel);
+  }
+
+  function setGuideTab(tab, opts = {}) {
+    const tabs = ["monstruo", "captura", "armas", "objetos", "crafteo", "conseguir"];
+    if (!tabs.includes(tab)) tab = "monstruo";
+    guideTab = tab;
+    const v = $("#v-caza");
+    if (!v) return;
+    $$(".gsubtab", v).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.gtab === tab)));
+    $$(".guide-panel", v).forEach((p) => p.classList.toggle("active", p.dataset.gpanel === tab));
+    const panel = document.getElementById("gp-" + tab);
+    if (panel) {
+      if (tab === "captura" && panel.dataset.built !== "1") renderGuideCaptura(panel);
+      else if (tab === "armas" && panel.dataset.built !== "1") renderGuideArmas(panel);
+      else if (["objetos", "crafteo", "conseguir"].includes(tab)) ensureDataPanel(tab, panel);
+    }
+    if (!opts.initial) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   RENDER.caza = () => {
     const v = $("#v-caza");
     if (!v.dataset.ready) {
@@ -618,26 +1442,54 @@
       v.innerHTML = `
         <div class="pagehead">
           <div class="seal-title"><span class="k">狩猟指南</span><h2>Guía de caza</h2></div>
-          <p>Qué arma y qué armadura llevar contra cada monstruo: tres enfoques de arma (elemental, daño puro y a distancia)
-          y una build de armadura según la sinergia de habilidades del códice. Elige un monstruo de la lista.</p>
+          <p>Manual del cazador: cómo capturar monstruos, cómo se juega cada arma, para qué sirve cada objeto,
+          recetas de fabricación y dónde conseguir cada material. Además, la guía de arma y build por monstruo.</p>
         </div>
-        <div class="guide-layout">
-          <aside class="panel guide-side" aria-label="Lista de monstruos">
-            <div class="pad guide-search">
-              <label>Buscar monstruo
-                <input id="g-q" type="search" placeholder="Tigrex, Malzeno…" autocomplete="off" spellcheck="false">
-              </label>
+        <nav class="gsubtabs" id="g-subtabs" aria-label="Secciones de la guía" role="tablist">
+          <button class="gsubtab" data-gtab="monstruo" type="button" role="tab">Por monstruo</button>
+          <button class="gsubtab" data-gtab="captura" type="button" role="tab">Captura</button>
+          <button class="gsubtab" data-gtab="armas" type="button" role="tab">Armas</button>
+          <button class="gsubtab" data-gtab="objetos" type="button" role="tab">Objetos</button>
+          <button class="gsubtab" data-gtab="crafteo" type="button" role="tab">Crafteo</button>
+          <button class="gsubtab" data-gtab="conseguir" type="button" role="tab">Dónde conseguir</button>
+        </nav>
+        <div class="guide-panel" id="gp-monstruo" data-gpanel="monstruo">
+          <p class="g-sub" style="margin-bottom:12px">Elige un monstruo de la lista: verás tres enfoques de arma, la mejor opción de cada clase y una build de armadura recomendada.</p>
+          <div class="guide-layout">
+            <aside class="panel guide-side" aria-label="Lista de monstruos">
+              <div class="pad guide-search">
+                <label>Buscar monstruo
+                  <input id="g-q" type="search" placeholder="Tigrex, Malzeno…" autocomplete="off" spellcheck="false">
+                </label>
+              </div>
+              <div class="guide-list" id="g-list" role="listbox" aria-label="Monstruos"></div>
+            </aside>
+            <div class="guide-main">
+              <div id="g-head"></div>
+              <section class="panel pad" id="g-weapons" aria-label="Arma recomendada"></section>
+              <section class="panel pad" id="g-build" aria-label="Build de armadura recomendada"></section>
+              <section class="panel pad" id="g-tips" aria-label="Consejos de caza"></section>
             </div>
-            <div class="guide-list" id="g-list" role="listbox" aria-label="Monstruos"></div>
-          </aside>
-          <div class="guide-main">
-            <div id="g-head"></div>
-            <section class="panel pad" id="g-weapons" aria-label="Arma recomendada"></section>
-            <section class="panel pad" id="g-build" aria-label="Build de armadura recomendada"></section>
-            <section class="panel pad" id="g-tips" aria-label="Consejos de caza"></section>
           </div>
-        </div>`;
+        </div>
+        <div class="guide-panel" id="gp-captura" data-gpanel="captura"></div>
+        <div class="guide-panel" id="gp-armas" data-gpanel="armas"></div>
+        <div class="guide-panel" id="gp-objetos" data-gpanel="objetos"></div>
+        <div class="guide-panel" id="gp-crafteo" data-gpanel="crafteo"></div>
+        <div class="guide-panel" id="gp-conseguir" data-gpanel="conseguir"></div>`;
       v.addEventListener("click", (e) => {
+        const gtab = e.target.closest("[data-gtab]");
+        if (gtab) {
+          setGuideTab(gtab.dataset.gtab);
+          return;
+        }
+        const wg = e.target.closest("[data-wg]");
+        if (wg) {
+          weaponGuideCi = Number(wg.dataset.wg) || 0;
+          $$("#wg-types .wtype").forEach((b) => b.setAttribute("aria-current", String(b === wg)));
+          renderWeaponGuideDetail();
+          return;
+        }
         const mon = e.target.closest("[data-gslug]");
         if (mon) {
           guideChooseMonster(mon.dataset.gslug);
@@ -672,7 +1524,51 @@
           return;
         }
         const open = e.target.closest("[data-g-open-monster]");
-        if (open) openMonster(open.dataset.gOpenMonster);
+        if (open) {
+          openMonster(open.dataset.gOpenMonster);
+          return;
+        }
+        const objcat = e.target.closest("[data-objcat]");
+        if (objcat) {
+          objState.cat = objcat.dataset.objcat;
+          objState.limit = 48;
+          renderObjectsResults();
+          return;
+        }
+        const objmore = e.target.closest("[data-objmore]");
+        if (objmore) {
+          objState.limit += 48;
+          renderObjectsResults();
+          return;
+        }
+        const ctab = e.target.closest("[data-craft-tab]");
+        if (ctab) {
+          craftState.tab = ctab.dataset.craftTab;
+          craftState.q = "";
+          craftState.limit = 40;
+          const inp = $("#gcraft-q");
+          if (inp) inp.value = "";
+          renderCraftResults();
+          return;
+        }
+        const cmore = e.target.closest("[data-craftmore]");
+        if (cmore) {
+          craftState.limit += 40;
+          renderCraftResults();
+          return;
+        }
+        const sfilter = e.target.closest("[data-srcfilter]");
+        if (sfilter) {
+          srcState.filter = sfilter.dataset.srcfilter;
+          srcState.limit = 50;
+          renderSourceResults();
+          return;
+        }
+        const smore = e.target.closest("[data-srcmore]");
+        if (smore) {
+          srcState.limit += 50;
+          renderSourceResults();
+        }
       });
       v.addEventListener("change", (e) => {
         const m = monBySlug.get(guideSel);
@@ -699,12 +1595,26 @@
       });
       v.addEventListener("input", (e) => {
         if (e.target.id === "g-q") renderGuideList();
+        else if (e.target.id === "gobj-q") {
+          objState.q = e.target.value;
+          objState.limit = 48;
+          renderObjectsResults();
+        } else if (e.target.id === "gcraft-q") {
+          craftState.q = e.target.value;
+          craftState.limit = 40;
+          renderCraftResults();
+        } else if (e.target.id === "gsrc-q") {
+          srcState.q = e.target.value;
+          srcState.limit = 50;
+          renderSourceResults();
+        }
       });
       guideChooseMonster(D.m.find(isLarge)?.slug || D.m[0].slug);
     }
     if (!guideSel) guideChooseMonster(D.m.find(isLarge)?.slug || D.m[0].slug);
     renderGuideList();
     renderGuidePlan();
+    setGuideTab(guideTab, { initial: true });
   };
 
   /* ======================================================================
@@ -1086,7 +1996,7 @@
       <div class="dl">
         <div class="card">
           <h3>Imágenes e iconos</h3>
-          <p>Los ${D.m.filter((m) => m.icon).length} iconos de monstruos proceden de <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>,
+          <p>Los ${D.m.filter((m) => m.icon).length} iconos de monstruos y los iconos de objetos proceden de <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>,
           la base de datos de <em>Monster Hunter Rise: Sunbreak</em>, y se incluyen solo para ilustrar el bestiario.
           El fondo de la página es una ilustración de carga de <em>Monster Hunter Rise</em> y se usa únicamente como ambientación.
           Todos los derechos sobre los personajes, criaturas, imágenes y nombres son de <b>Capcom Co., Ltd.</b></p>
@@ -1097,6 +2007,8 @@
           <p>Estadísticas de monstruos, árboles de las 14 armas y ${SETS.length} conjuntos de armadura tomados del
           «Códice de Kamura» original y reordenados en esta edición. Los valores están en español y se refieren a la versión 16.0.0.</p>
           <p style="margin-top:10px">La Guía de caza combina las debilidades elementales del monstruo con la sinergia de habilidades de los conjuntos para proponer armas y builds orientativas; no es una tier list oficial.</p>
+          <p style="margin-top:10px">El manual de objetos, recetas y fuentes usa Kiranico (v16.0.0): 1764 objetos, 99 recetas de mezcla y sus usos y localizaciones.
+          La sección de captura resume las mecánicas del juego con apoyo de guías de la comunidad (Game8 y Nintendo).</p>
           <p style="margin-top:10px">Las debilidades son orientativas: varían por rango y parte del cuerpo. Verifica siempre en Kiranico.</p>
         </div>
         <div class="card">
@@ -1120,7 +2032,9 @@
   const modal = $("#modal");
   function openModal(html) {
     modal.innerHTML = `<div style="padding:22px">${html}</div>`;
-    if (typeof modal.showModal === "function") modal.showModal(); else modal.setAttribute("open", "");
+    if (typeof modal.showModal === "function") {
+      if (!modal.open) modal.showModal();
+    } else modal.setAttribute("open", "");
     modal.scrollTop = 0;
     const closeBtn = $("[data-close]", modal);
     if (closeBtn) closeBtn.focus();
@@ -1168,6 +2082,8 @@
   document.addEventListener("click", (e) => {
     const goEl = e.target.closest("[data-go]");
     if (goEl) { e.preventDefault(); go(goEl.dataset.go); }
+    const itemEl = e.target.closest("[data-item]");
+    if (itemEl) { e.preventDefault(); openItem(itemEl.dataset.item); }
   });
   $("#header-search").addEventListener("input", (e) => {
     go("bestiario");

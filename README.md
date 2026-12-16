@@ -1,7 +1,7 @@
 # Códice de Kamura — Monster Hunter Rise: Sunbreak
 
 Edición ampliada del códice original, convertida en una página web autocontenida con bestiario ilustrado,
-árboles de armas, armería, simulador de equipo, estadísticas y galería.
+manual de caza, árboles de armas, armería, simulador de equipo, estadísticas y galería.
 
 ## En línea
 
@@ -14,7 +14,8 @@ La web se publica con **GitHub Pages** directamente desde la rama `main` (carpet
 ## Cómo abrirla
 
 Abre **`index.html`** con cualquier navegador moderno (doble clic). No necesita servidor ni conexión:
-los iconos están descargados en `img/` y los datos van incrustados en la propia página.
+los iconos están descargados en `img/` y los datos van incrustados en la propia página. La base de objetos
+y recetas (`assets/guia-data.js`) se carga bajo demanda la primera vez que abres una sección que la necesita.
 
 También puedes servir la carpeta con un servidor local si lo prefieres:
 
@@ -36,7 +37,7 @@ copiarlo en la vista HTML de la página. Para ver el resultado sin publicar, abr
 | Sección | Qué incluye |
 | --- | --- |
 | **Bestiario** | 112 monstruos (78 grandes y 34 pequeños). Filtros por nombre, tamaño, especie, debilidad, elemento y orden. Ficha con debilidades, elemento, estados y enlace a Kiranico. |
-| **Guía de caza** | Por monstruo: mejores armas con enfoque elemental, de daño puro y a distancia (clases y elementos orientativos), build de armadura recomendada con botón para equiparla y consejos defensivos según lo que inflige el monstruo. |
+| **Guía de caza** | Manual con seis pestañas: **Por monstruo** (mejores armas elementales, de daño puro y a distancia, build recomendada y consejos), **Captura** (paso a paso, recetas, qué no se puede capturar y comparación capturar/cazar), **Armas** (tutorial de las 14 clases y mejores armas de cada una), **Objetos** (1 764 objetos con su utilidad, icono y categoría), **Crafteo** (99 recetas de objetos y 1 221 materiales de equipo) y **Dónde conseguir** (fuentes por monstruo, zona, misión o receta). |
 | **Armas** | Las 14 clases con 3 925 armas en árbol de mejora. Filtro por nombre y rareza; ficha con estadísticas y materiales. |
 | **Armería** | 357 conjuntos y 1 525 piezas (se descartaron filas vacías y 7 conjuntos duplicados idénticos de la fuente). Búsqueda por nombre, pieza o habilidad; filtro por rango; equipar conjunto o pieza. |
 | **Mi equipo** | Simulador de 5 piezas con defensa total, resistencias elementales y habilidades acumuladas. Se guarda en `localStorage`. |
@@ -48,9 +49,10 @@ copiarlo en la vista HTML de la página. Para ver el resultado sin publicar, abr
 
 - **Autoría:** página hecha **by darkscatstudios**, obra de aficionado sin ánimo de lucro.
 - **Imágenes:** iconos de monstruos © **Capcom Co., Ltd.**, obtenidos de
-  [Kiranico](https://mhrise.kiranico.com/es/data/monsters?view=lg) y guardados en local.
+  [Kiranico](https://mhrise.kiranico.com/es/data/monsters?view=lg); iconos de objetos de la misma base de datos, guardados en local.
 - **Fondo:** ilustración de carga de *Monster Hunter Rise* © **Capcom Co., Ltd.**, guardada en `img/background.webp`.
 - **Datos:** estadísticas del «Códice de Kamura» original (versión 16.0.0) y fichas de Kiranico.
+- **Manual:** objetos, iconos, recetas y fuentes de Kiranico (v16.0.0). La guía de captura resume las mecánicas del juego con apoyo de guías de la comunidad (Game8 y Nintendo).
 - Proyecto de aficionado, no oficial y sin ánimo de lucro. Monster Hunter® es una marca de Capcom.
 
 Las recomendaciones de la Guía de caza son orientativas: se calculan con las debilidades elementales
@@ -64,9 +66,10 @@ mhrise-codice/
 ├─ index.html            ← página final (CSS, datos y JS incrustados)
 ├─ img/
 │  ├─ background.webp     ← ilustración de fondo (fija, con velo de legibilidad)
+│  ├─ items/              ← iconos de objetos (1 758 archivos; 6 objetos no tienen icono en Kiranico)
 │  ├─ large/             ← 78 iconos de monstruos grandes (em*.png)
 │  └─ small/             ← 34 iconos de monstruos pequeños (ems*.png)
-├─ assets/               ← fuentes editables (style.css, app.js, data.js)
+├─ assets/               ← fuentes editables (style.css, app.js, data.js, guia-data.js)
 ├─ blogspot/             ← bloque para incrustar en Blogger y vista previa
 ├─ BLOGGER.md            ← guía paso a paso para publicarlo en Blogger
 ├─ .gitignore
@@ -84,10 +87,12 @@ Los scripts de `build/` del proyecto local documentan la extracción:
 2. `fetch_icons.py` — descarga los iconos de Kiranico a `img/`.
 3. `map_icons.py` — empareja cada monstruo con su icono y su ficha de Kiranico.
 4. `build_site.py` — genera `assets/data.js` e `index.html`.
+5. `build/scrape_items.py`, `build/scrape/parse_recipes.py` y `build/fetch_item_icons.py` — extraen los objetos, recetas e iconos del manual desde Kiranico.
+6. `build/build_guia_data.py` — genera `assets/guia-data.js` (objetos, recetas y fuentes).
 
 ```powershell
 python build/build_site.py
 ```
 
-Las pruebas automatizadas con Edge headless (CDP) son `smoke.js`, `smoke-guide.js`, `smoke-live.js`,
-`final-previews.js`, `guide-shots.js` y `blogger-shot.js`.
+Las pruebas automatizadas con Edge headless (CDP) son `smoke.js`, `smoke-guide.js`, `smoke-guide2.js`,
+`smoke-live.js`, `final-previews.js`, `guide-shots.js`, `guide2-shots.js` y `blogger-shot.js`.

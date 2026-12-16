@@ -356,6 +356,112 @@ details.set .sum-meta { color: var(--mut); font-size: .82rem; margin-left: auto;
   .guide-icon { width: 84px; height: 84px; }
 }
 
+/* ---------------------------------------------------------------- guide hub */
+.gsubtabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.gsubtab { border: 1px solid var(--line); background: var(--card); color: var(--mut); border-radius: 99px; padding: 8px 14px; font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; }
+.gsubtab:hover { border-color: var(--gold); color: var(--ink); }
+.gsubtab[aria-selected="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.guide-panel { display: none; }
+.guide-panel.active { display: block; animation: fade .25s ease both; }
+.chip .n { opacity: .65; font-variant-numeric: tabular-nums; }
+.guide-ul { margin: 6px 0 0; padding-left: 18px; color: var(--mut); font-size: .9rem; display: grid; gap: 6px; }
+.guide-ul b { color: var(--ink); }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--gold); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.linkbtn:hover { color: var(--red); }
+
+/* captura */
+.stepgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.stepcard { position: relative; }
+.stepn { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--red); color: #fff; font-family: "Shippori Mincho", serif; font-weight: 800; margin-bottom: 6px; }
+.stepcard h4 { margin: 0 0 6px; font-size: 1.05rem; }
+.stepcard p { margin: 0; color: var(--mut); font-size: .9rem; }
+.capture-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.capture-recipe { display: grid; gap: 10px; margin: 8px 0; }
+.cr-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-2); font-size: .86rem; }
+.cr-eq, .rplus { color: var(--mut); font-weight: 800; }
+.cr-sub { color: var(--mut); font-size: .8rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-left: 6px; }
+.capture-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 8px 0; }
+.capture-compare .guide-ul { margin-top: 0; }
+
+/* armas */
+.wg-detail { min-width: 0; }
+.wg-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.wg-head h3 { margin: 0 0 6px; font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.wg-seal { width: 60px; height: 60px; flex: none; display: grid; place-items: center; background: var(--red); color: #fff; font: 800 1.4rem "Shippori Mincho", serif; border-radius: 6px; box-shadow: inset 0 0 0 2px color-mix(in srgb, #fff 22%, transparent); }
+.wg-intro { font-size: 1rem; margin: 0 0 14px; line-height: 1.55; }
+.wg-h { font-size: 1.02rem; margin: 14px 0 6px; }
+.wg-small { font-size: .72rem; font-family: "Alegreya Sans", sans-serif; font-weight: 600; color: var(--mut); letter-spacing: .06em; text-transform: uppercase; margin-left: 6px; }
+.wg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.wg-cols .guide-ul { margin-top: 0; }
+.wg-sub { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); font-weight: 800; margin-bottom: 4px; }
+.wg-best { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.wg-elems { display: grid; gap: 2px; }
+.wg-row small { line-height: 1.35; }
+
+/* objetos, recetas y fuentes */
+.result-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; color: var(--mut); font-size: .86rem; }
+.item-results { display: grid; gap: 8px; margin-top: 10px; }
+.itemrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--card-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; cursor: pointer; }
+.itemrow:hover { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 6%, var(--card-2)); }
+.itemrow:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.iico-wrap { flex: none; width: 46px; height: 46px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 4px; }
+.iico { width: 40px; height: 40px; object-fit: contain; display: block; }
+.imain { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; }
+.itop { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.itop b { font-family: "Shippori Mincho", serif; font-size: .98rem; }
+.idesc { color: var(--mut); font-size: .83rem; line-height: 1.4; }
+.iarrow { flex: none; color: var(--gold); font-size: 1.2rem; }
+.item-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.itemlink { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 4px 9px; font: inherit; font-size: .78rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.itemlink:hover { border-color: var(--gold); color: var(--gold); }
+.itemlink .il-ico { width: 18px; height: 18px; object-fit: contain; flex: none; }
+.itemlink .il-qty { color: var(--mut); font-weight: 700; }
+.subtabs { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--card-2); border: 1px solid var(--line); padding: 4px; border-radius: 99px; margin-bottom: 12px; }
+.subtab { border: 0; background: none; border-radius: 99px; padding: 7px 13px; font: inherit; font-weight: 700; font-size: .82rem; color: var(--mut); cursor: pointer; }
+.subtab:hover { color: var(--ink); }
+.subtab[aria-selected="true"] { background: var(--gold); color: var(--bg); }
+.recipegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; margin-top: 10px; }
+.recipecard { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-2); padding: 10px 12px; }
+.recipe-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.recipe-line .req { color: var(--mut); font-weight: 800; margin: 0 2px; }
+.recipe-line .rings { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.recipe-list { display: grid; gap: 8px; margin-top: 6px; }
+
+/* ficha de objeto */
+.ihead { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; padding: 22px; border-bottom: 1px solid var(--line); background: var(--card-2); }
+.ihead-ico { width: 96px; height: 96px; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
+.ihead-ico img { width: 64px; height: 64px; object-fit: contain; display: block; }
+.ihead h3 { margin: 0 0 4px; font-size: 1.6rem; }
+.ihead .kind { color: var(--mut); font-size: .9rem; }
+dialog#modal .src-block { margin: 8px 0 14px; }
+.src-title { font-family: "Shippori Mincho", serif; font-weight: 800; font-size: .95rem; margin: 10px 0 5px; display: flex; gap: 8px; align-items: baseline; }
+.src-title .m { color: var(--mut); font: 400 .78rem "Alegreya Sans", sans-serif; }
+dialog#modal .tw { max-height: 320px; margin-bottom: 6px; }
+.src-more { margin-top: 6px; }
+.src-more summary { cursor: pointer; color: var(--gold); font-weight: 700; font-size: .84rem; padding: 4px 0; }
+dialog#modal .mbody section { display: grid; gap: 4px; }
+dialog#modal .mbody .g-h { margin-top: 6px; }
+
+@media (max-width: 1000px) {
+  .capture-cols, .wg-cols, .wg-best { grid-template-columns: 1fr; }
+  .stepgrid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .gsubtabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .gsubtabs::-webkit-scrollbar { display: none; }
+  .gsubtab { white-space: nowrap; }
+  .capture-compare { grid-template-columns: 1fr; }
+  .wg-head { align-items: flex-start; }
+  .recipegrid { grid-template-columns: 1fr; }
+  .itemrow { align-items: flex-start; }
+  .iico-wrap { width: 40px; height: 40px; }
+  .iico { width: 34px; height: 34px; }
+  .ihead { grid-template-columns: 72px 1fr; padding: 18px; }
+  .ihead-ico { width: 72px; height: 72px; }
+  .ihead-ico img { width: 48px; height: 48px; }
+  .ihead h3 { font-size: 1.35rem; }
+}
+
 /* ---------------------------------------------------------------- loadout */
 .loadout-layout { display: grid; grid-template-columns: 1fr 340px; gap: 18px; align-items: start; }
 @media (max-width: 980px) { .loadout-layout { grid-template-columns: 1fr; } }
