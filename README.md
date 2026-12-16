@@ -37,7 +37,7 @@ copiarlo en la vista HTML de la página. Para ver el resultado sin publicar, abr
 | Sección | Qué incluye |
 | --- | --- |
 | **Bestiario** | 112 monstruos (78 grandes y 34 pequeños). Filtros por nombre, tamaño, especie, debilidad, elemento y orden. Ficha con debilidades, elemento, estados y enlace a Kiranico. |
-| **Guía de caza** | Manual con siete pestañas: **Por monstruo** (mejores armas elementales, de daño puro y a distancia, build recomendada y consejos), **Captura** (paso a paso, recetas, qué no se puede capturar y comparación capturar/cazar), **Armas** (tutorial de las 14 clases y mejores armas de cada una), **Objetos** (1 764 objetos con su utilidad, icono y categoría), **Crafteo** (99 recetas de objetos y 1 221 materiales de equipo), **Adornos** (243 joyas con ranura, habilidad, efecto y materiales) y **Dónde conseguir** (fuentes por monstruo, zona, misión o receta). |
+| **Guía de caza** | Manual con nueve pestañas: **Por monstruo** (mejores armas elementales, de daño puro y a distancia, build recomendada y consejos), **Captura** (paso a paso, recetas, qué no se puede capturar y comparación capturar/cazar), **Secundarias** (las 85 peticiones de la aldea y Elgado con cliente, objetivo, requisitos y recompensas), **Armas** (tutorial de las 14 clases y mejores armas de cada una), **Objetos** (1 764 objetos con su utilidad, icono y categoría), **Crafteo** (99 recetas de objetos y 1 221 materiales de equipo), **Adornos** (243 joyas con ranura, habilidad, efecto y materiales), **Dangos** (56 dangos y sus 56 habilidades con efectos de niveles 1 a 4) y **Dónde conseguir** (fuentes por monstruo, zona, misión o receta). |
 | **Armas** | Las 14 clases con 3 925 armas en árbol de mejora, todas con su miniatura. Filtro por nombre y rareza; ficha con imagen, estadísticas y materiales. |
 | **Armería** | 357 conjuntos y 1 525 piezas (se descartaron filas vacías y 7 conjuntos duplicados idénticos de la fuente). Búsqueda por nombre, pieza o habilidad; filtro por rango; equipar conjunto o pieza. |
 | **Mi equipo** | Simulador de 5 piezas con defensa total, resistencias elementales y habilidades acumuladas. Se guarda en `localStorage`. |
@@ -53,7 +53,7 @@ copiarlo en la vista HTML de la página. Para ver el resultado sin publicar, abr
   [wiki de Fextralife](https://monsterhunterrise.wiki.fextralife.com/) y 17 de [Game8](https://game8.co/games/Monster-Hunter-Rise/).
 - **Fondo:** ilustración de carga de *Monster Hunter Rise* © **Capcom Co., Ltd.**, guardada en `img/background.webp`.
 - **Datos:** estadísticas del «Códice de Kamura» original (versión 16.0.0) y fichas de Kiranico.
-- **Manual:** objetos, iconos, recetas, fuentes y adornos de Kiranico (v16.0.0). La guía de captura resume las mecánicas del juego con apoyo de guías de la comunidad (Game8 y Nintendo).
+- **Manual:** objetos, iconos, recetas, fuentes, adornos y dangos de Kiranico (v16.0.0); peticiones de [MHRice](http://mhrise.mhrice.info/villager_request.html). La guía de captura resume las mecánicas del juego con apoyo de guías de la comunidad (Game8 y Nintendo).
 - Proyecto de aficionado, no oficial y sin ánimo de lucro. Monster Hunter® es una marca de Capcom.
 
 Las recomendaciones de la Guía de caza son orientativas: se calculan con las debilidades elementales
@@ -92,12 +92,13 @@ Los scripts de `build/` del proyecto local documentan la extracción:
 5. `build/scrape_items.py`, `build/scrape/parse_recipes.py` y `build/fetch_item_icons.py` — extraen los objetos, recetas e iconos del manual desde Kiranico.
 6. `build/scrape/fetch_weapon_images.py`, `build/scrape/fetch_missing_weapon_images.py` y `build/scrape/fetch_game8_final_weapon_images.py` — descargan las miniaturas de las armas desde Kiranico, Fextralife y Game8.
 7. `build/scrape/parse_decorations_list.py` y `build/scrape/fetch_decorations.py` — extraen los adornos, habilidades y materiales.
-8. `build/build_guia_data.py` — genera `assets/guia-data.js` (objetos, recetas, fuentes y adornos).
+8. `build/scrape/fetch_mhrice_requests.py` y `build/scrape/parse_dangos_data.py` — extraen las peticiones (MHRice) y los dangos con sus habilidades (Kiranico).
+9. `build/build_guia_data.py` — genera `assets/guia-data.js` (objetos, recetas, fuentes, adornos, peticiones y dangos).
 
 ```powershell
 python build/build_site.py
 ```
 
 Las pruebas automatizadas con Edge headless (CDP) son `smoke.js`, `smoke-guide.js`, `smoke-guide2.js`,
-`smoke-v2.js`, `smoke-item.js`, `smoke-live.js`, `smoke-guide-live.js`, `final-previews.js`, `guide-shots.js`,
+`smoke-guide3.js`, `smoke-v2.js`, `smoke-item.js`, `smoke-live.js`, `smoke-guide-live.js`, `final-previews.js`, `guide-shots.js`,
 `guide2-shots.js` y `blogger-shot.js`.

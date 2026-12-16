@@ -56,6 +56,7 @@
   const STATUSES = [...WEAK_ORDER.filter((x) => ALL_STATUS.includes(x)), ...ALL_STATUS.filter((x) => !WEAK_ORDER.includes(x))];
   const monBySlug = new Map();
   D.m.forEach((m) => { m.slug = norm(m.n).replace(/[^a-z0-9]+/g, "-"); monBySlug.set(m.slug, m); });
+  const monByName = new Map(D.m.map((m) => [m.n, m]));
   const isLarge = (m) => m.l === 1;
   const isElder = (m) => /dragón anciano|demi elder|semi-anciano/i.test(m.t);
   const statusSlug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-");
@@ -494,6 +495,8 @@
   const craftState = { q: "", tab: "recetas", limit: 40 };
   const srcState = { q: "", filter: "all", limit: 50 };
   const decoState = { q: "", slot: "all", limit: 40 };
+  const reqState = { q: "", limit: 24 };
+  const dangoState = { q: "", tab: "dangos", limit: 24 };
 
   function topGuidePicks(m) {
     const picks = { elemental: null, raw: null, ranged: null };
@@ -862,6 +865,22 @@
     }).sort((a, b) => a.slot - b.slot || a.n.localeCompare(b.n, "es") || a.sk.localeCompare(b.sk, "es"));
     const decoSlots = { all: decorations.length };
     [1, 2, 3, 4].forEach((s) => { decoSlots[s] = decorations.filter((d) => d.slot === s).length; });
+    const requests = (raw.requests || []).map((r) => {
+      const mon = (r.mon || []).map((m) => ({ ...m, ref: monByName.get(m.n) || null }));
+      const mat = (r.mat || []).map((m) => ({ ...m, ref: byName.get(m.n) || null }));
+      return {
+        ...r, mon, mat,
+        text: norm([r.id, r.n, r.client, r.obj, r.reward, ...mon.map((m) => m.n), ...mat.map((m) => m.n), ...(r.unlock || [])].join(" ")),
+      };
+    });
+    const dangos = (raw.dangos || []).map((d) => ({
+      ...d,
+      text: norm([d.n, d.d, ...(d.skills || []).flatMap((s) => [s.n, s.ef, ...(s.lv || [])])].join(" ")),
+    })).sort((a, b) => a.n.localeCompare(b.n, "es"));
+    const dangoSkills = (raw.dangoSkills || []).map((s) => ({
+      ...s,
+      text: norm([s.n, s.ef, ...(s.lv || [])].join(" ")),
+    })).sort((a, b) => a.n.localeCompare(b.n, "es"));
     const cats = Object.fromEntries(ITEM_CAT_ORDER.map((c) => [c, items.filter((it) => it.c === c).length]));
     const counts = {
       total: items.length, cats,
@@ -873,8 +892,14 @@
       noSource: items.filter((it) => !it.sourceCount).length,
       noDirect: items.filter((it) => !it.sourceCount && !it.recipesOut.length).length,
       deco: decorations.length,
+      req: requests.length,
+      dango: dangos.length,
+      dangoSkills: dangoSkills.length,
     };
-    guia = { items, byId, byName, byNameSorted, recipes, recipesByOut, recipesByIng, equipItems, decorations, decoSlots, counts };
+    guia = {
+      items, byId, byName, byNameSorted, recipes, recipesByOut, recipesByIng, equipItems,
+      decorations, decoSlots, requests, dangos, dangoSkills, counts,
+    };
     return guia;
   }
 
@@ -1491,6 +1516,181 @@
     if (bar) defaultMoreBar(bar, list.length, shown.length, "#gdeco-morelabel");
   }
 
+  /* ======================================================================
+     MANUAL: peticiones (misiones secundarias)
+     ====================================================================== */
+  function requestMonsterChip(t) {
+    const m = t.ref;
+    const qty = t.q > 1 ? ` ×${t.q}` : "";
+    if (!m) return `<span class="chip">${esc(t.n)}${qty}</span>`;
+    return `<button class="chip req-mchip" type="button" data-g-open-monster="${esc(m.slug)}">${m.icon ? `<img src="${esc(m.icon)}" alt="" width="18" height="18" loading="lazy" onerror="this.style.visibility='hidden'">` : ""}${esc(m.n)}${qty}</button>`;
+  }
+
+  function requestMaterialChip(t) {
+    if (t.ref) return itemLinkHTML(t.ref, "x" + t.q);
+    return `<span class="chip">${esc(t.n)}${t.q > 1 ? ` ×${t.q}` : ""}</span>`;
+  }
+
+  function requestCardHTML(r) {
+    const blocks = [];
+    if (r.obj) {
+      blocks.push(`<div class="req-block"><span class="req-k">Objetivo</span><p class="req-text">${esc(r.obj)}</p></div>`);
+    } else if (r.mat.length) {
+      blocks.push(`<div class="req-block"><span class="req-k">Objetivo</span><p class="req-text">Entrega los objetos indicados.</p></div>`);
+    }
+    if (r.mon.length) {
+      blocks.push(`<div class="req-block"><span class="req-k">Monstruos</span><div class="chips req-targets">${r.mon.map(requestMonsterChip).join("")}</div></div>`);
+    }
+    if (r.mat.length) {
+      blocks.push(`<div class="req-block"><span class="req-k">Objetos a entregar</span><div class="chips req-targets">${r.mat.map(requestMaterialChip).join("")}</div></div>`);
+    }
+    const reward = r.reward && r.reward !== "-"
+      ? `<b>${esc(r.reward)}</b>`
+      : `<span class="req-empty">Sin recompensa directa</span>`;
+    const unlock = r.unlock.length
+      ? `<details class="req-unlock"><summary>Desbloquea <span class="m">(${r.unlock.length})</span></summary><div class="chips">${r.unlock.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}</div></details>`
+      : "";
+    return `<article class="reqcard">
+      <div class="req-head">
+        <span class="req-seal" aria-hidden="true">依</span>
+        <div class="req-title">
+          <b>${esc(r.n)}</b>
+          <div class="req-meta">Petición ${esc(r.id)} · Cliente: ${esc(r.client)}</div>
+        </div>
+      </div>
+      ${blocks.join("")}
+      <div class="req-reward"><span class="req-k">Recompensa</span>${reward}</div>
+      ${unlock}
+    </article>`;
+  }
+
+  function renderGuidePeticiones(panel) {
+    panel.dataset.built = "1";
+    reqState.q = "";
+    reqState.limit = 24;
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">依頼</span><h2>Peticiones y misiones secundarias</h2></div>
+        <p>Las ${guia.requests.length} peticiones de <em>Monster Hunter Rise: Sunbreak</em>: quién las encarga, qué hay que hacer,
+        qué monstruos u objetos se necesitan y qué se gana. Son las misiones secundarias de la aldea y Elgado.</p>
+      </div>
+      <div class="panel pad">
+        <div class="filters" style="padding:0;background:none;border:0;box-shadow:none">
+          <label class="grow">Buscar petición
+            <input id="greq-q" type="search" placeholder="Cliente, objetivo, monstruo o recompensa…" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <p class="count" id="greq-count" aria-live="polite"></p>
+        <div class="req-results" id="greq-results"></div>
+        <div class="result-bar" id="greq-morebar" style="display:none">
+          <span class="m" id="greq-morelabel"></span>
+          <button class="btn" type="button" data-reqmore>Mostrar más</button>
+        </div>
+        <p class="note">Peticiones según <a href="http://mhrise.mhrice.info/villager_request.html" target="_blank" rel="noopener">MHRice</a>
+        (v16.0.0). Las misiones de evento y las misiones normales de la sala no están incluidas en esta lista. Toca un monstruo o un objeto
+        para abrir su ficha.</p>
+      </div>`;
+    renderRequestResults();
+  }
+
+  function renderRequestResults() {
+    const box = $("#greq-results");
+    if (!box) return;
+    const q = norm(reqState.q);
+    const list = guia.requests.filter((r) => !q || r.text.includes(q));
+    const shown = list.slice(0, reqState.limit);
+    const count = $("#greq-count");
+    if (count) count.innerHTML = `<b>${list.length}</b> petici${list.length === 1 ? "ón" : "ones"}`;
+    box.innerHTML = shown.length
+      ? shown.map(requestCardHTML).join("")
+      : `<div class="empty">Ninguna petición coincide con la búsqueda.</div>`;
+    const bar = $("#greq-morebar");
+    if (bar) defaultMoreBar(bar, list.length, shown.length, "#greq-morelabel");
+  }
+
+  /* ======================================================================
+     MANUAL: dangos y habilidades de dango
+     ====================================================================== */
+  function dangoIconHTML() {
+    return `<svg class="dango-ico" viewBox="0 0 24 44" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="42" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="11" r="6" fill="#d9a5aa"/><circle cx="12" cy="22" r="6" fill="#f0e2c1"/><circle cx="12" cy="33" r="6" fill="#b5cfa1"/></svg>`;
+  }
+
+  function dangoCardHTML(d) {
+    return `<article class="dangocard">
+      <div class="dango-head">
+        <span class="dango-ico-wrap">${dangoIconHTML()}</span>
+        <div class="dango-title"><b>${esc(d.n)}</b><p class="dango-desc">${esc(d.d)}</p></div>
+      </div>
+      <div class="dango-skills">${d.skills.map((s) => `<div class="dangoskill"><div class="dango-skill-head"><span class="chip">${esc(s.n)}</span><span class="dango-lv">Nv. 2</span></div><p class="dango-eff">${esc(s.ef)}</p></div>`).join("")}</div>
+    </article>`;
+  }
+
+  function dangoSkillCardHTML(s) {
+    return `<article class="skillcard">
+      <div class="dango-head">
+        <span class="dango-ico-wrap">${dangoIconHTML()}</span>
+        <div class="dango-title"><b>${esc(s.n)}</b></div>
+      </div>
+      <ol class="dango-levels">${s.lv.map((ef, i) => `<li${i === 1 ? ' class="on"' : ""}><span class="lv">Nv. ${i + 1}</span><span>${esc(ef)}</span></li>`).join("")}</ol>
+    </article>`;
+  }
+
+  function renderGuideDangos(panel) {
+    panel.dataset.built = "1";
+    dangoState.q = "";
+    dangoState.tab = "dangos";
+    dangoState.limit = 24;
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">団子</span><h2>Dangos y sus efectos</h2></div>
+        <p>Los ${guia.dangos.length} dangos de la cantina y sus ${guia.dangoSkills.length} habilidades. Cada tarjeta indica qué habilidad aporta
+        y su efecto. Las habilidades tienen niveles del 1 al 4; el nivel 2 es el que se muestra en la lista y el que se usa por defecto.</p>
+      </div>
+      <div class="panel pad">
+        <div class="subtabs" id="gdango-tabs" role="tablist" aria-label="Contenido de dangos">
+          <button class="subtab" type="button" role="tab" data-dangotab="dangos">Dangos (${guia.dangos.length})</button>
+          <button class="subtab" type="button" role="tab" data-dangotab="skills">Habilidades (${guia.dangoSkills.length})</button>
+        </div>
+        <div class="filters" style="padding:0;background:none;border:0;box-shadow:none">
+          <label class="grow"><span id="gdango-qlabel">Buscar dango, habilidad o efecto</span>
+            <input id="gdango-q" type="search" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <p class="count" id="gdango-count" aria-live="polite"></p>
+        <div id="gdango-results"></div>
+        <div class="result-bar" id="gdango-morebar" style="display:none">
+          <span class="m" id="gdango-morelabel"></span>
+          <button class="btn" type="button" data-dangomore>Mostrar más</button>
+        </div>
+        <p class="note">Datos según <a href="https://mhrise.kiranico.com/es/data/dangos" target="_blank" rel="noopener">Kiranico</a> (v16.0.0).
+        En <b>Sunbreak</b>, las brochetas saltarinas permiten ajustar los niveles de las habilidades; aquí puedes consultar los efectos de los niveles 1 a 4.</p>
+      </div>`;
+    renderDangoResults();
+  }
+
+  function renderDangoResults() {
+    const box = $("#gdango-results");
+    if (!box) return;
+    const tab = dangoState.tab === "skills" ? "skills" : "dangos";
+    $$("#gdango-tabs [data-dangotab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.dangotab === tab)));
+    const q = norm(dangoState.q);
+    const input = $("#gdango-q");
+    const qlabel = $("#gdango-qlabel");
+    if (input) input.placeholder = tab === "dangos" ? "Dango, habilidad o efecto (Amorcito, kunai…)" : "Habilidad o efecto (Dango pulidor, afilado…)";
+    if (qlabel) qlabel.textContent = tab === "dangos" ? "Buscar dango, habilidad o efecto" : "Buscar habilidad o efecto";
+    const list = tab === "dangos"
+      ? guia.dangos.filter((d) => !q || d.text.includes(q))
+      : guia.dangoSkills.filter((s) => !q || s.text.includes(q));
+    const shown = list.slice(0, dangoState.limit);
+    const count = $("#gdango-count");
+    if (count) count.innerHTML = `<b>${list.length}</b> ${tab === "dangos" ? `dango${list.length === 1 ? "" : "s"}` : `habilidad${list.length === 1 ? "" : "es"}`}`;
+    box.innerHTML = shown.length
+      ? `<div class="dango-results">${shown.map(tab === "dangos" ? dangoCardHTML : dangoSkillCardHTML).join("")}</div>`
+      : `<div class="empty">Nada coincide con la búsqueda.</div>`;
+    const bar = $("#gdango-morebar");
+    if (bar) defaultMoreBar(bar, list.length, shown.length, "#gdango-morelabel");
+  }
+
   function ensureDataPanel(tab, panel) {
     if (panel.dataset.built === "1" || panel.dataset.loading === "1") return;
     if (guia) {
@@ -1499,7 +1699,7 @@
       return;
     }
     panel.dataset.loading = "1";
-    panel.innerHTML = `<div class="empty">Cargando objetos y recetas del códice…</div>`;
+    panel.innerHTML = `<div class="empty">Cargando datos del códice…</div>`;
     loadGuiaData().then(() => {
       panel.dataset.loading = "";
       if (guideTab === tab) {
@@ -1508,7 +1708,7 @@
       }
     }).catch(() => {
       panel.dataset.loading = "";
-      panel.innerHTML = `<div class="empty">No se pudieron cargar los datos de objetos. Comprueba que <code>assets/guia-data.js</code> esté junto a la página y vuelve a abrir esta pestaña.</div>`;
+      panel.innerHTML = `<div class="empty">No se pudieron cargar los datos del códice. Comprueba que <code>assets/guia-data.js</code> esté junto a la página y vuelve a abrir esta pestaña.</div>`;
     });
   }
 
@@ -1516,11 +1716,13 @@
     if (tab === "objetos") renderGuideObjects(panel);
     else if (tab === "crafteo") renderGuideCrafteo(panel);
     else if (tab === "adornos") renderGuideAdornos(panel);
+    else if (tab === "peticiones") renderGuidePeticiones(panel);
+    else if (tab === "dangos") renderGuideDangos(panel);
     else if (tab === "conseguir") renderGuideConseguir(panel);
   }
 
   function setGuideTab(tab, opts = {}) {
-    const tabs = ["monstruo", "captura", "armas", "objetos", "crafteo", "adornos", "conseguir"];
+    const tabs = ["monstruo", "captura", "peticiones", "armas", "objetos", "crafteo", "adornos", "dangos", "conseguir"];
     if (!tabs.includes(tab)) tab = "monstruo";
     guideTab = tab;
     const v = $("#v-caza");
@@ -1531,7 +1733,7 @@
     if (panel) {
       if (tab === "captura" && panel.dataset.built !== "1") renderGuideCaptura(panel);
       else if (tab === "armas" && panel.dataset.built !== "1") renderGuideArmas(panel);
-      else if (["objetos", "crafteo", "adornos", "conseguir"].includes(tab)) ensureDataPanel(tab, panel);
+      else if (["objetos", "crafteo", "adornos", "peticiones", "dangos", "conseguir"].includes(tab)) ensureDataPanel(tab, panel);
     }
     if (!opts.initial) window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1543,16 +1745,19 @@
       v.innerHTML = `
         <div class="pagehead">
           <div class="seal-title"><span class="k">狩猟指南</span><h2>Guía de caza</h2></div>
-          <p>Manual del cazador: cómo capturar monstruos, cómo se juega cada arma, para qué sirve cada objeto,
-          recetas de fabricación, adornos y dónde conseguir cada material. Además, la guía de arma y build por monstruo.</p>
+          <p>Manual del cazador: cómo capturar monstruos, peticiones y misiones secundarias, cómo se juega cada arma,
+          para qué sirve cada objeto, recetas de fabricación, adornos, dangos y dónde conseguir cada material.
+          Además, la guía de arma y build por monstruo.</p>
         </div>
         <nav class="gsubtabs" id="g-subtabs" aria-label="Secciones de la guía" role="tablist">
           <button class="gsubtab" data-gtab="monstruo" type="button" role="tab">Por monstruo</button>
           <button class="gsubtab" data-gtab="captura" type="button" role="tab">Captura</button>
+          <button class="gsubtab" data-gtab="peticiones" type="button" role="tab">Secundarias</button>
           <button class="gsubtab" data-gtab="armas" type="button" role="tab">Armas</button>
           <button class="gsubtab" data-gtab="objetos" type="button" role="tab">Objetos</button>
           <button class="gsubtab" data-gtab="crafteo" type="button" role="tab">Crafteo</button>
           <button class="gsubtab" data-gtab="adornos" type="button" role="tab">Adornos</button>
+          <button class="gsubtab" data-gtab="dangos" type="button" role="tab">Dangos</button>
           <button class="gsubtab" data-gtab="conseguir" type="button" role="tab">Dónde conseguir</button>
         </nav>
         <div class="guide-panel" id="gp-monstruo" data-gpanel="monstruo">
@@ -1575,10 +1780,12 @@
           </div>
         </div>
         <div class="guide-panel" id="gp-captura" data-gpanel="captura"></div>
+        <div class="guide-panel" id="gp-peticiones" data-gpanel="peticiones"></div>
         <div class="guide-panel" id="gp-armas" data-gpanel="armas"></div>
         <div class="guide-panel" id="gp-objetos" data-gpanel="objetos"></div>
         <div class="guide-panel" id="gp-crafteo" data-gpanel="crafteo"></div>
         <div class="guide-panel" id="gp-adornos" data-gpanel="adornos"></div>
+        <div class="guide-panel" id="gp-dangos" data-gpanel="dangos"></div>
         <div class="guide-panel" id="gp-conseguir" data-gpanel="conseguir"></div>`;
       v.addEventListener("click", (e) => {
         const gtab = e.target.closest("[data-gtab]");
@@ -1684,6 +1891,28 @@
         if (dmore) {
           decoState.limit += 40;
           renderDecoResults();
+          return;
+        }
+        const reqmore = e.target.closest("[data-reqmore]");
+        if (reqmore) {
+          reqState.limit += 24;
+          renderRequestResults();
+          return;
+        }
+        const dangoTab = e.target.closest("[data-dangotab]");
+        if (dangoTab) {
+          dangoState.tab = dangoTab.dataset.dangotab;
+          dangoState.q = "";
+          dangoState.limit = 24;
+          const inp = $("#gdango-q");
+          if (inp) inp.value = "";
+          renderDangoResults();
+          return;
+        }
+        const dangoMore = e.target.closest("[data-dangomore]");
+        if (dangoMore) {
+          dangoState.limit += 24;
+          renderDangoResults();
         }
       });
       v.addEventListener("change", (e) => {
@@ -1727,6 +1956,14 @@
           decoState.q = e.target.value;
           decoState.limit = 40;
           renderDecoResults();
+        } else if (e.target.id === "greq-q") {
+          reqState.q = e.target.value;
+          reqState.limit = 24;
+          renderRequestResults();
+        } else if (e.target.id === "gdango-q") {
+          dangoState.q = e.target.value;
+          dangoState.limit = 24;
+          renderDangoResults();
         }
       });
       guideChooseMonster(D.m.find(isLarge)?.slug || D.m[0].slug);
@@ -2132,15 +2369,16 @@
           «Códice de Kamura» original y reordenados en esta edición. Los valores están en español y se refieren a la versión 16.0.0.</p>
           <p style="margin-top:10px">La Guía de caza combina las debilidades elementales del monstruo con la sinergia de habilidades de los conjuntos para proponer armas y builds orientativas; no es una tier list oficial.</p>
           <p style="margin-top:10px">El manual de objetos, recetas, fuentes y adornos usa Kiranico (v16.0.0): 1764 objetos, 99 recetas de mezcla,
-          243 adornos con sus habilidades y materiales, y sus usos y localizaciones. La sección de captura resume las mecánicas del juego con apoyo
-          de guías de la comunidad (Game8 y Nintendo).</p>
+          243 adornos con sus habilidades y materiales, y sus usos y localizaciones. Los dangos y sus habilidades también salen de Kiranico.
+          Las 85 peticiones y sus recompensas proceden de <a href="http://mhrise.mhrice.info/villager_request.html" target="_blank" rel="noopener">MHRice</a>.
+          La sección de captura resume las mecánicas del juego con apoyo de guías de la comunidad (Game8 y Nintendo).</p>
           <p style="margin-top:10px">Las debilidades son orientativas: varían por rango y parte del cuerpo. Verifica siempre en Kiranico.</p>
         </div>
         <div class="card">
           <h3>Uso de la obra</h3>
           <ul>
             <li>Proyecto de aficionado, gratuito y no oficial.</li>
-            <li>No afiliado a Capcom, Kiranico, Fextralife ni Game8.</li>
+            <li>No afiliado a Capcom, Kiranico, Fextralife, Game8 ni MHRice.</li>
             <li>Sin ánimo de lucro.</li>
             <li>Usa el <span class="kbd">/</span> para buscar y las pestañas para cambiar de sección.</li>
           </ul>
@@ -2148,7 +2386,7 @@
         <div class="card">
           <h3>Créditos de la comunidad</h3>
           <p>Título y estructura dedicados a la saga <em>Monster Hunter</em>. Agradecimientos a la comunidad de cazadores en español,
-          a Kiranico por mantener su base de datos accesible y a Fextralife y Game8 por las miniaturas de armas que faltaban.</p>
+          a Kiranico por mantener su base de datos accesible, a MHRice por los datos de las peticiones y a Fextralife y Game8 por las miniaturas de armas que faltaban.</p>
         </div>
       </div>`;
   };
