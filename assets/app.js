@@ -90,7 +90,12 @@
       elementRaw, elements,
       defBonus: Number(statOf(w, "Bonus de defensa") || 0),
       slots: String(statOf(w, "Ranuras") || ""),
+      ic: w.ic || "",
     };
+  }
+  function weaponImgHTML(ic, cls = "", size = 40) {
+    if (!ic) return "";
+    return `<img class="${cls}" src="${esc(ic)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`;
   }
   const MAXR_CACHE = new Map();
   function maxRarityWeaponList(ci) {
@@ -488,6 +493,7 @@
   const objState = { q: "", cat: "all", limit: 48 };
   const craftState = { q: "", tab: "recetas", limit: 40 };
   const srcState = { q: "", filter: "all", limit: 50 };
+  const decoState = { q: "", slot: "all", limit: 40 };
 
   function topGuidePicks(m) {
     const picks = { elemental: null, raw: null, ranged: null };
@@ -643,8 +649,7 @@
           : `Mejor ataque y afinidad de ${D.w[p.ci].n}`;
       const on = p.ci === state.ci && p.focus === state.focus;
       return `<button class="pick ${on ? "on" : ""}" data-pick="${key}" type="button" aria-pressed="${on}">
-        <span class="pick-kicker">${label}</span>
-        <span class="pick-class">${esc(D.w[p.ci].n)}</span>
+        <span class="pick-head">${weaponImgHTML(info.ic, "pick-wimg", 44)}<span class="pick-meta"><span class="pick-kicker">${label}</span><span class="pick-class">${esc(D.w[p.ci].n)}</span></span></span>
         <b>${esc(info.w.n)}</b>
         <span class="pick-stats">Ata ${info.attack}${info.affinity ? ` · Afi ${info.affinity}%` : ""} · ${esc(info.elementRaw || "sin elemento")}</span>
         <span class="pick-why">${esc(why)}</span>
@@ -663,16 +668,22 @@
         ? `Aprovecha la debilidad a ${matched.join(" / ") || "los elementos del monstruo"} de ${m.n}.`
         : `Mejor combinación de ataque y afinidad de ${D.w[state.ci].n} sin depender del elemento.`;
       const alts = state.list.slice(1, 4).map((x) => `<button class="altw" data-open-weapon="${state.ci}:${x.i}" type="button">
+        ${weaponImgHTML(x.ic, "alt-ico", 28)}
         <span><b>${esc(x.w.n)}</b><small>${esc(x.elementRaw || "sin elemento")} · Ata ${x.attack}${x.affinity ? ` · Afi ${x.affinity}%` : ""}</small></span>
         <span>Ver ↗</span>
       </button>`).join("");
       detail = `<div class="wdetail">
-        <div class="w-kicker">
-          <span class="chip">${esc(D.w[state.ci].n)}</span>
-          <span class="chip el el-${statusSlug((info.elements[0] && info.elements[0].label) || "sin-elemento")}">${esc(info.elementRaw || "Sin elemento")}</span>
-          <span class="chip">Rareza ${info.rarity}</span>
+        <div class="wdetail-head">
+          ${weaponImgHTML(info.ic, "wdetail-ico", 64)}
+          <div>
+            <div class="w-kicker">
+              <span class="chip">${esc(D.w[state.ci].n)}</span>
+              <span class="chip el el-${statusSlug((info.elements[0] && info.elements[0].label) || "sin-elemento")}">${esc(info.elementRaw || "Sin elemento")}</span>
+              <span class="chip">Rareza ${info.rarity}</span>
+            </div>
+            <h4>${esc(info.w.n)}</h4>
+          </div>
         </div>
-        <h4>${esc(info.w.n)}</h4>
         <p class="g-sub">${esc(why)}</p>
         <div class="mini-stats">
           <div class="stat"><span class="k">Ataque</span><span class="v">${info.attack}</span></div>
@@ -839,6 +850,18 @@
     const byNameSorted = [...items].sort((a, b) => a.n.localeCompare(b.n, "es"));
     const equipItems = items.filter((it) => it.usesTotal > 0)
       .sort((a, b) => b.usesTotal - a.usesTotal || a.n.localeCompare(b.n, "es"));
+    const decorations = (raw.decorations || []).map((d) => {
+      const mats = (d.mats || []).map((m) => ({
+        ...m,
+        id: m.id || (byName.get(m.n)?.id || ""),
+      }));
+      return {
+        ...d, mats,
+        text: norm([d.n, d.sk, "Nv " + d.lv, d.ef, mats.map((m) => m.n).join(" ")].join(" ")),
+      };
+    }).sort((a, b) => a.slot - b.slot || a.n.localeCompare(b.n, "es") || a.sk.localeCompare(b.sk, "es"));
+    const decoSlots = { all: decorations.length };
+    [1, 2, 3, 4].forEach((s) => { decoSlots[s] = decorations.filter((d) => d.slot === s).length; });
     const cats = Object.fromEntries(ITEM_CAT_ORDER.map((c) => [c, items.filter((it) => it.c === c).length]));
     const counts = {
       total: items.length, cats,
@@ -849,8 +872,9 @@
       equip: equipItems.length,
       noSource: items.filter((it) => !it.sourceCount).length,
       noDirect: items.filter((it) => !it.sourceCount && !it.recipesOut.length).length,
+      deco: decorations.length,
     };
-    guia = { items, byId, byName, byNameSorted, recipes, recipesByOut, recipesByIng, equipItems, counts };
+    guia = { items, byId, byName, byNameSorted, recipes, recipesByOut, recipesByIng, equipItems, decorations, decoSlots, counts };
     return guia;
   }
 
@@ -1120,6 +1144,7 @@
     const weights = buildWeights(ci, "raw", null, null);
     const skills = Object.entries(weights).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, 8);
     const row = (x, tag) => `<button class="altw wg-row" type="button" data-open-weapon="${ci}:${x.i}">
+      ${weaponImgHTML(x.ic, "alt-ico", 28)}
       <span><b>${esc(x.w.n)}</b><small>${esc(tag)} · Ataque ${x.attack} · Afinidad ${x.affinity}% · ${esc(x.elementRaw || "sin elemento")}</small></span>
       <span>Ver ↗</span>
     </button>`;
@@ -1266,7 +1291,8 @@
           <button class="btn" type="button" data-craftmore>Mostrar más</button>
         </div>
         <p class="note">Recetas y materiales según Kiranico. Los materiales de equipo son los que aparecen en la fabricación de armas,
-        armaduras o adornos del códice; la ficha de cada uno muestra ejemplos y el enlace a Kiranico para la lista completa.</p>
+        armaduras o adornos del códice; la ficha de cada uno muestra ejemplos y el enlace a Kiranico para la lista completa.
+        <button class="linkbtn" type="button" data-gtab="adornos">Ver los adornos (joyas)</button></p>
       </div>`;
     renderCraftResults();
   }
@@ -1391,6 +1417,80 @@
     if (bar) defaultMoreBar(bar, list.length, shown.length, "#gsrc-morelabel");
   }
 
+  /* ======================================================================
+     MANUAL: adornos (joyas)
+     ====================================================================== */
+  function decoCardHTML(d) {
+    const mats = d.mats.map((m) => {
+      const it = m.id ? guia.byId.get(m.id) : null;
+      return it ? itemLinkHTML(it, "x" + m.q) : `<span class="chip">${esc(m.n)} x${m.q}</span>`;
+    }).join("");
+    return `<article class="decocard">
+      <div class="deco-head">
+        <span class="jewel j${d.slot}" aria-hidden="true">${d.slot}</span>
+        <div class="deco-title"><b>${esc(d.n)}</b><span class="deco-skill">${esc(d.sk)} <span class="m">Nv ${d.lv}</span></span></div>
+        <span class="chip">Ranura ${d.slot}</span>
+      </div>
+      <p class="deco-effect">${esc(d.ef)}</p>
+      <div class="deco-mats"><span class="tlab">Materiales</span><div class="chips">${mats}</div></div>
+    </article>`;
+  }
+
+  function renderGuideAdornos(panel) {
+    panel.dataset.built = "1";
+    decoState.q = "";
+    decoState.slot = "all";
+    decoState.limit = 40;
+    const slotButtons = [`<button class="chip" type="button" data-decoslot="all">Todos <span class="n">${guia.decoSlots.all}</span></button>`]
+      .concat([1, 2, 3, 4].map((s) => `<button class="chip" type="button" data-decoslot="${s}">Ranura ${s} <span class="n">${guia.decoSlots[s]}</span></button>`))
+      .join("");
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">装飾品</span><h2>Adornos (joyas)</h2></div>
+        <p>Los ${guia.decorations.length} adornos del códice: qué habilidad potencia cada joya, su efecto y los materiales para fabricarla.
+        Se insertan en las ranuras del equipo y se crean en el herrero.</p>
+      </div>
+      <div class="panel pad">
+        <div class="filters" style="padding:0;background:none;border:0;box-shadow:none">
+          <label class="grow">Buscar adorno, habilidad o material
+            <input id="gdeco-q" type="search" placeholder="Punto débil, Joya crítica, Escama…" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <div class="chips" id="gdeco-slots" role="group" aria-label="Ranura del adorno">${slotButtons}</div>
+        <p class="count" id="gdeco-count" aria-live="polite"></p>
+        <div class="deco-results" id="gdeco-results"></div>
+        <div class="result-bar" id="gdeco-morebar" style="display:none">
+          <span class="m" id="gdeco-morelabel"></span>
+          <button class="btn" type="button" data-decomore>Mostrar más</button>
+        </div>
+        <p class="note">Datos de adornos y materiales según <a href="https://mhrise.kiranico.com/es/data/decorations" target="_blank" rel="noopener">Kiranico</a> (v16.0.0). La <b>ranura</b> indica el tamaño del hueco necesario;
+        el número del nombre es el nivel de la joya. Toca un material para ver su objeto. Dos adornos pueden compartir nombre y potenciar habilidades distintas.</p>
+      </div>`;
+    renderDecoResults();
+  }
+
+  function renderDecoResults() {
+    const box = $("#gdeco-results");
+    if (!box) return;
+    const q = norm(decoState.q);
+    const list = guia.decorations.filter((d) =>
+      (decoState.slot === "all" || String(d.slot) === decoState.slot) &&
+      (!q || d.text.includes(q)));
+    $$("#gdeco-slots [data-decoslot]").forEach((b) => {
+      const on = b.dataset.decoslot === decoState.slot;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const shown = list.slice(0, decoState.limit);
+    const count = $("#gdeco-count");
+    if (count) count.innerHTML = `<b>${list.length}</b> adorno${list.length === 1 ? "" : "s"}${decoState.slot !== "all" ? ` de ranura ${decoState.slot}` : ""}`;
+    box.innerHTML = shown.length
+      ? shown.map(decoCardHTML).join("")
+      : `<div class="empty">Ningún adorno coincide con la búsqueda.</div>`;
+    const bar = $("#gdeco-morebar");
+    if (bar) defaultMoreBar(bar, list.length, shown.length, "#gdeco-morelabel");
+  }
+
   function ensureDataPanel(tab, panel) {
     if (panel.dataset.built === "1" || panel.dataset.loading === "1") return;
     if (guia) {
@@ -1415,11 +1515,12 @@
   function renderGuideDataPanel(tab, panel) {
     if (tab === "objetos") renderGuideObjects(panel);
     else if (tab === "crafteo") renderGuideCrafteo(panel);
+    else if (tab === "adornos") renderGuideAdornos(panel);
     else if (tab === "conseguir") renderGuideConseguir(panel);
   }
 
   function setGuideTab(tab, opts = {}) {
-    const tabs = ["monstruo", "captura", "armas", "objetos", "crafteo", "conseguir"];
+    const tabs = ["monstruo", "captura", "armas", "objetos", "crafteo", "adornos", "conseguir"];
     if (!tabs.includes(tab)) tab = "monstruo";
     guideTab = tab;
     const v = $("#v-caza");
@@ -1430,7 +1531,7 @@
     if (panel) {
       if (tab === "captura" && panel.dataset.built !== "1") renderGuideCaptura(panel);
       else if (tab === "armas" && panel.dataset.built !== "1") renderGuideArmas(panel);
-      else if (["objetos", "crafteo", "conseguir"].includes(tab)) ensureDataPanel(tab, panel);
+      else if (["objetos", "crafteo", "adornos", "conseguir"].includes(tab)) ensureDataPanel(tab, panel);
     }
     if (!opts.initial) window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1443,7 +1544,7 @@
         <div class="pagehead">
           <div class="seal-title"><span class="k">狩猟指南</span><h2>Guía de caza</h2></div>
           <p>Manual del cazador: cómo capturar monstruos, cómo se juega cada arma, para qué sirve cada objeto,
-          recetas de fabricación y dónde conseguir cada material. Además, la guía de arma y build por monstruo.</p>
+          recetas de fabricación, adornos y dónde conseguir cada material. Además, la guía de arma y build por monstruo.</p>
         </div>
         <nav class="gsubtabs" id="g-subtabs" aria-label="Secciones de la guía" role="tablist">
           <button class="gsubtab" data-gtab="monstruo" type="button" role="tab">Por monstruo</button>
@@ -1451,6 +1552,7 @@
           <button class="gsubtab" data-gtab="armas" type="button" role="tab">Armas</button>
           <button class="gsubtab" data-gtab="objetos" type="button" role="tab">Objetos</button>
           <button class="gsubtab" data-gtab="crafteo" type="button" role="tab">Crafteo</button>
+          <button class="gsubtab" data-gtab="adornos" type="button" role="tab">Adornos</button>
           <button class="gsubtab" data-gtab="conseguir" type="button" role="tab">Dónde conseguir</button>
         </nav>
         <div class="guide-panel" id="gp-monstruo" data-gpanel="monstruo">
@@ -1476,6 +1578,7 @@
         <div class="guide-panel" id="gp-armas" data-gpanel="armas"></div>
         <div class="guide-panel" id="gp-objetos" data-gpanel="objetos"></div>
         <div class="guide-panel" id="gp-crafteo" data-gpanel="crafteo"></div>
+        <div class="guide-panel" id="gp-adornos" data-gpanel="adornos"></div>
         <div class="guide-panel" id="gp-conseguir" data-gpanel="conseguir"></div>`;
       v.addEventListener("click", (e) => {
         const gtab = e.target.closest("[data-gtab]");
@@ -1568,6 +1671,19 @@
         if (smore) {
           srcState.limit += 50;
           renderSourceResults();
+          return;
+        }
+        const dslot = e.target.closest("[data-decoslot]");
+        if (dslot) {
+          decoState.slot = dslot.dataset.decoslot;
+          decoState.limit = 40;
+          renderDecoResults();
+          return;
+        }
+        const dmore = e.target.closest("[data-decomore]");
+        if (dmore) {
+          decoState.limit += 40;
+          renderDecoResults();
         }
       });
       v.addEventListener("change", (e) => {
@@ -1607,6 +1723,10 @@
           srcState.q = e.target.value;
           srcState.limit = 50;
           renderSourceResults();
+        } else if (e.target.id === "gdeco-q") {
+          decoState.q = e.target.value;
+          decoState.limit = 40;
+          renderDecoResults();
         }
       });
       guideChooseMonster(D.m.find(isLarge)?.slug || D.m[0].slug);
@@ -1668,6 +1788,7 @@
         const elKey = norm(elName);
         const elTag = elName ? `<span class="tag el el-${statusSlug(elName)}">${esc(elName)}</span>` : "";
         return `<li><button class="wnode" data-wi="${i}" type="button" style="background:${hits ? "color-mix(in srgb, var(--gold) 18%, transparent)" : "none"}">
+          ${weaponImgHTML(w.ic, "wic", 32)}
           <span class="nm">${esc(w.n)}</span>
           <span class="tag r">R${r}</span>
           <span class="tag">Ata ${esc(statOf(w, "Ataque"))}</span>
@@ -1701,7 +1822,8 @@
     const parent = w.p >= 0 ? W.l[w.p] : null;
     const body = `
       <button class="btn solid close" data-close>✕ Cerrar</button>
-      <div class="mhead" style="grid-template-columns:1fr">
+      <div class="mhead whead">
+        ${w.ic ? `<img class="wmod-img" src="${esc(w.ic)}" alt="Imagen de ${esc(w.n)}" width="150" height="150" loading="lazy" decoding="async">` : `<div class="whead-empty" aria-hidden="true">${esc((W.n || "?").slice(0, 1))}</div>`}
         <div>
           <span class="chip" style="margin-bottom:6px">${esc(W.n)} · Rareza ${rarityOf(w)}</span>
           <h3>${esc(w.n)}</h3>
@@ -1996,34 +2118,37 @@
       <div class="dl">
         <div class="card">
           <h3>Imágenes e iconos</h3>
-          <p>Los ${D.m.filter((m) => m.icon).length} iconos de monstruos y los iconos de objetos proceden de <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>,
-          la base de datos de <em>Monster Hunter Rise: Sunbreak</em>, y se incluyen solo para ilustrar el bestiario.
+          <p>Los ${D.m.filter((m) => m.icon).length} iconos de monstruos, los iconos de objetos y 3 799 miniaturas de armas proceden de <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>,
+          la base de datos de <em>Monster Hunter Rise: Sunbreak</em>. Las 109 miniaturas de armas que faltan en Kiranico se tomaron de la
+          <a href="https://monsterhunterrise.wiki.fextralife.com/" target="_blank" rel="noopener">wiki de Fextralife</a> y 17 de
+          <a href="https://game8.co/games/Monster-Hunter-Rise/" target="_blank" rel="noopener">Game8</a>. Se incluyen solo para ilustrar el códice.
           El fondo de la página es una ilustración de carga de <em>Monster Hunter Rise</em> y se usa únicamente como ambientación.
           Todos los derechos sobre los personajes, criaturas, imágenes y nombres son de <b>Capcom Co., Ltd.</b></p>
-          <p style="margin-top:10px">Monster Hunter® y Monster Hunter Rise: Sunbreak® son marcas de Capcom. Iconos © Capcom. Datos de monstruos, iconos y nombres: Kiranico.</p>
+          <p style="margin-top:10px">Monster Hunter® y Monster Hunter Rise: Sunbreak® son marcas de Capcom. Iconos © Capcom. Datos de monstruos, objetos e iconos: Kiranico; miniaturas de armas: Kiranico, Fextralife y Game8.</p>
         </div>
         <div class="card">
           <h3>Datos del códice</h3>
           <p>Estadísticas de monstruos, árboles de las 14 armas y ${SETS.length} conjuntos de armadura tomados del
           «Códice de Kamura» original y reordenados en esta edición. Los valores están en español y se refieren a la versión 16.0.0.</p>
           <p style="margin-top:10px">La Guía de caza combina las debilidades elementales del monstruo con la sinergia de habilidades de los conjuntos para proponer armas y builds orientativas; no es una tier list oficial.</p>
-          <p style="margin-top:10px">El manual de objetos, recetas y fuentes usa Kiranico (v16.0.0): 1764 objetos, 99 recetas de mezcla y sus usos y localizaciones.
-          La sección de captura resume las mecánicas del juego con apoyo de guías de la comunidad (Game8 y Nintendo).</p>
+          <p style="margin-top:10px">El manual de objetos, recetas, fuentes y adornos usa Kiranico (v16.0.0): 1764 objetos, 99 recetas de mezcla,
+          243 adornos con sus habilidades y materiales, y sus usos y localizaciones. La sección de captura resume las mecánicas del juego con apoyo
+          de guías de la comunidad (Game8 y Nintendo).</p>
           <p style="margin-top:10px">Las debilidades son orientativas: varían por rango y parte del cuerpo. Verifica siempre en Kiranico.</p>
         </div>
         <div class="card">
           <h3>Uso de la obra</h3>
           <ul>
             <li>Proyecto de aficionado, gratuito y no oficial.</li>
-            <li>No afiliado a Capcom ni a Kiranico.</li>
+            <li>No afiliado a Capcom, Kiranico, Fextralife ni Game8.</li>
             <li>Sin ánimo de lucro.</li>
             <li>Usa el <span class="kbd">/</span> para buscar y las pestañas para cambiar de sección.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Créditos de la comunidad</h3>
-          <p>Título y estructura dedicados a la saga <em>Monster Hunter</em>. Agradecimientos a la comunidad de cazadores en español
-          y a Kiranico por mantener su base de datos accesible.</p>
+          <p>Título y estructura dedicados a la saga <em>Monster Hunter</em>. Agradecimientos a la comunidad de cazadores en español,
+          a Kiranico por mantener su base de datos accesible y a Fextralife y Game8 por las miniaturas de armas que faltaban.</p>
         </div>
       </div>`;
   };
