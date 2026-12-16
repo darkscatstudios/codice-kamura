@@ -613,9 +613,41 @@ dialog#lightbox p { text-align: center; color: #eee; font-family: "Shippori Minc
 .dango-levels li.on .lv { color: var(--red); }
 .skillcard .dango-head { align-items: center; }
 
+/* logros, trofeos y platino */
+.award-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.award-progress-head h3 { margin: 0; font-size: 1.15rem; }
+.award-bars { display: grid; gap: 9px; margin: 14px 0 12px; }
+.award-bar-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) 54px; gap: 10px; align-items: center; font-size: .84rem; color: var(--ink); }
+.award-bar-lab .m { color: var(--mut); }
+.award-bar { height: 9px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); overflow: hidden; }
+.award-bar > span { display: block; width: 0; height: 100%; background: var(--gold); transition: width .25s ease; }
+.award-bar-row:nth-child(2) .award-bar > span { background: var(--red); }
+.award-bar-row:nth-child(3) .award-bar > span { background: var(--mut); }
+.award-bar-count { color: var(--mut); text-align: right; font-variant-numeric: tabular-nums; }
+.award-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+.award-route h3 { margin: 0 0 8px; font-size: 1.12rem; }
+.award-route ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--mut); font-size: .88rem; line-height: 1.45; }
+.award-route li b { color: var(--ink); }
+.award-results { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 10px; margin-top: 10px; align-items: start; }
+.awardcard { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-2); cursor: pointer; }
+.awardcard:hover { border-color: var(--gold); }
+.awardcard.done { opacity: .62; border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.awardcard.platinum { border-color: color-mix(in srgb, var(--gold) 72%, var(--line)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent); }
+.awardcard > input { flex: none; width: 17px; height: 17px; margin: 3px 0 0; accent-color: var(--red); }
+.award-ico-wrap { flex: none; width: 54px; height: 54px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; background: var(--card); }
+.award-ico-wrap img { width: 48px; height: 48px; object-fit: contain; display: block; }
+.award-main { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.award-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 7px; }
+.award-head b { font-family: "Shippori Mincho", serif; font-size: .95rem; line-height: 1.25; }
+.award-head .chip { font-size: .62rem; padding: 2px 6px; }
+.chip.award-plat { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+.chip.award-finish { background: var(--red); border-color: var(--red); color: #fff; }
+.award-req { color: var(--mut); font-size: .84rem; line-height: 1.4; }
+
 @media (max-width: 1000px) {
   .deco-results { grid-template-columns: 1fr; }
   .req-results, .dango-results { grid-template-columns: 1fr; }
+  .award-routes, .award-results { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .searchbox input { width: 150px; }
@@ -636,4 +668,8 @@ dialog#lightbox p { text-align: center; color: #eee; font-family: "Shippori Minc
   dialog#modal .mhead img { width: 96px; height: 96px; }
   .bar-row { grid-template-columns: 120px 1fr 46px; }
   .whead-empty { width: 96px; height: 96px; font-size: 2rem; }
+  .award-bar-row { grid-template-columns: 94px minmax(0, 1fr) 42px; gap: 6px; font-size: .78rem; }
+  .awardcard { gap: 8px; padding: 10px; }
+  .award-ico-wrap { width: 44px; height: 44px; }
+  .award-ico-wrap img { width: 40px; height: 40px; }
 }

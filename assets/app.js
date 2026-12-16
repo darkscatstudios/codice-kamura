@@ -497,6 +497,9 @@
   const decoState = { q: "", slot: "all", limit: 40 };
   const reqState = { q: "", limit: 24 };
   const dangoState = { q: "", tab: "dangos", limit: 24 };
+  const awardState = { q: "", filter: "all", limit: 24 };
+  const savedAwardDone = store.get("codice.logros", []);
+  let awardDone = new Set(Array.isArray(savedAwardDone) ? savedAwardDone.map(Number).filter(Number.isFinite) : []);
 
   function topGuidePicks(m) {
     const picks = { elemental: null, raw: null, ranged: null };
@@ -881,6 +884,10 @@
       ...s,
       text: norm([s.n, s.ef, ...(s.lv || [])].join(" ")),
     })).sort((a, b) => a.n.localeCompare(b.n, "es"));
+    const awards = (raw.awards || []).map((a) => ({
+      ...a,
+      text: norm([a.n, a.d, a.req, a.g === "rise" ? "Rise platino" : "Sunbreak", a.plat ? "trofeo platino" : ""].join(" ")),
+    })).sort((a, b) => a.id - b.id);
     const cats = Object.fromEntries(ITEM_CAT_ORDER.map((c) => [c, items.filter((it) => it.c === c).length]));
     const counts = {
       total: items.length, cats,
@@ -895,10 +902,13 @@
       req: requests.length,
       dango: dangos.length,
       dangoSkills: dangoSkills.length,
+      awards: awards.length,
+      awardsRise: awards.filter((a) => a.g === "rise").length,
+      awardsSunbreak: awards.filter((a) => a.g === "sunbreak").length,
     };
     guia = {
       items, byId, byName, byNameSorted, recipes, recipesByOut, recipesByIng, equipItems,
-      decorations, decoSlots, requests, dangos, dangoSkills, counts,
+      decorations, decoSlots, requests, dangos, dangoSkills, awards, counts,
     };
     return guia;
   }
@@ -1691,6 +1701,155 @@
     if (bar) defaultMoreBar(bar, list.length, shown.length, "#gdango-morelabel");
   }
 
+  /* ======================================================================
+     MANUAL: logros, trofeos y platino
+     ====================================================================== */
+  function updateAwardProgress() {
+    if (!guia) return;
+    const counts = { rise: [0, 0], sunbreak: [0, 0], total: [0, 0] };
+    guia.awards.forEach((a) => {
+      const key = a.g === "rise" ? "rise" : "sunbreak";
+      counts[key][1]++;
+      counts.total[1]++;
+      if (awardDone.has(a.id)) {
+        counts[key][0]++;
+        counts.total[0]++;
+      }
+    });
+    const set = (key, prefix) => {
+      const [done, total] = counts[key];
+      const bar = document.getElementById(prefix + "-bar");
+      const count = document.getElementById(prefix + "-count");
+      if (bar) bar.style.width = (total ? (done / total) * 100 : 0) + "%";
+      if (count) count.textContent = `${done}/${total}`;
+    };
+    set("rise", "aw-rise");
+    set("sunbreak", "aw-sun");
+    set("total", "aw-total");
+  }
+
+  function awardMatchesFilter(a, filter) {
+    if (filter === "rise") return a.g === "rise";
+    if (filter === "sunbreak") return a.g === "sunbreak";
+    if (filter === "done") return awardDone.has(a.id);
+    if (filter === "pending") return !awardDone.has(a.id);
+    return true;
+  }
+
+  function awardCardHTML(a) {
+    const done = awardDone.has(a.id);
+    const badges = [];
+    if (a.plat) badges.push('<span class="chip award-plat">PLATINO</span>');
+    if (a.finish) badges.push('<span class="chip award-finish">100 %</span>');
+    return `<label class="awardcard${done ? " done" : ""}${a.plat ? " platinum" : ""}">
+      <input class="aw-check" type="checkbox" data-aw="${a.id}" ${done ? "checked" : ""} aria-label="Marcar ${esc(a.n)} como conseguido">
+      <span class="award-ico-wrap">${a.icon ? `<img src="${esc(a.icon)}" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : ""}</span>
+      <span class="award-main">
+        <span class="award-head"><b>${esc(a.n)}</b>${badges.join("")}<span class="chip">${a.g === "rise" ? "Rise" : "Sunbreak"}</span></span>
+        <span class="award-req">${esc(a.req)}</span>
+      </span>
+    </label>`;
+  }
+
+  function renderGuideLogros(panel) {
+    panel.dataset.built = "1";
+    awardState.q = "";
+    awardState.filter = "all";
+    awardState.limit = 24;
+    panel.innerHTML = `
+      <div class="pagehead">
+        <div class="seal-title"><span class="k">勲章</span><h2>Logros, trofeos y guía al platino</h2></div>
+        <p>Los <b>${guia.awards.length} logros</b> del códice con su requisito para conseguirlos: <b>50 de Rise</b>,
+        incluido el platino «Insignia de excelencia», y <b>50 de Sunbreak</b>. Marca los que ya tengas para llevar tu progreso.</p>
+      </div>
+      <section class="panel pad award-progress" aria-label="Progreso de logros">
+        <div class="award-progress-head">
+          <h3>Tu progreso</h3>
+          <button class="btn ghost" type="button" data-awclear>Reiniciar</button>
+        </div>
+        <div class="award-bars">
+          <div class="award-bar-row"><span class="award-bar-lab">Rise <span class="m">· platino</span></span><span class="award-bar"><span id="aw-rise-bar"></span></span><span class="award-bar-count" id="aw-rise-count">0/50</span></div>
+          <div class="award-bar-row"><span class="award-bar-lab">Sunbreak <span class="m">· DLC</span></span><span class="award-bar"><span id="aw-sun-bar"></span></span><span class="award-bar-count" id="aw-sun-count">0/50</span></div>
+          <div class="award-bar-row"><span class="award-bar-lab">Total</span><span class="award-bar"><span id="aw-total-bar"></span></span><span class="award-bar-count" id="aw-total-count">0/100</span></div>
+        </div>
+        <p class="note">En PlayStation, el platino es «Insignia de excelencia» y se consigue con los 50 premios de Rise; Sunbreak añade
+        50 trofeos DLC que no son necesarios para ese platino, pero sí para el 100 % de Steam/Xbox. El progreso de esta checklist
+        se guarda únicamente en este navegador. En el juego puedes revisar tus premios en <b>Tarjeta de gremio → Premios</b>.</p>
+      </section>
+      <div class="award-routes">
+        <section class="panel pad award-route">
+          <h3>Ruta al platino (Rise)</h3>
+          <ol>
+            <li><b>Historia y desbloqueos.</b> Termina la historia de la aldea y de la sala de reunión, sube al rango alto y desbloquea las misiones avanzadas, la Fuente infernal y los monstruos Apex.</li>
+            <li><b>Listas de misiones.</b> Completa las misiones de rango bajo y alto de la sala de reunión, todas las de la aldea, las seis de la Arena, las 50 incursiones de Frenesí y las misiones avanzadas.</li>
+            <li><b>Contadores.</b> 50 misiones en cada mapa base, 100 submisiones, 1.000 cordoesprints, 10 horas en Canyne, 100.000 puntos Kamura, 1.000.000 de zenis, 100 envíos de miaurcenarios, 1.000 monstruos grandes y 5 monstruos en una expedición.</li>
+            <li><b>Colecciones y sistemas.</b> Campamentos, gran cordópteros, mensajes antiguos, fauna fotografiada, peces, atuendos de Bubo, petalaces, dangos, habilidades intercambiables, utillaje de Canyne, adornos y kakejiku.</li>
+            <li><b>Equipo y extras.</b> Forja 5 piezas de rareza 7, 5 capas, sube un Palico de cada tipo a nivel 50 y habla con todos los aldeanos.</li>
+            <li><b>Coronas.</b> Registra todas las coronas mini y oro de los monstruos base. Es el mayor grind; las misiones de evento de corona ayudan.</li>
+            <li><b>Cierre.</b> Consigue «Insignia de excelencia». No hace falta Sunbreak.</li>
+          </ol>
+        </section>
+        <section class="panel pad award-route">
+          <h3>Ruta al 100 % (Sunbreak)</h3>
+          <ol>
+            <li><b>Historia y rango maestro.</b> Termina la historia de Sunbreak y las misiones de rango maestro, incluidas las que se desbloquean al llegar a RM 100.</li>
+            <li><b>Listas y peticiones.</b> Misiones de rango maestro, las 12 de la Arena, misiones de seguidores, estudios de apoyo (sin monstruos de actualizaciones) y todas las peticiones de Sunbreak.</li>
+            <li><b>Anomalías.</b> A1★–A4★, nivel de investigación 50, una investigación de nivel 100, 100 monstruos afligidos, 3.000 monedas de investigación y mejoras Qurio en 5 armas y 5 armaduras.</li>
+            <li><b>Monstruos.</b> 100, 500 y 1.000 monstruos de rango maestro; 1 y 15 dragones ancianos elevados; coronas mini y oro de Sunbreak (sin los de actualizaciones).</li>
+            <li><b>Colecciones.</b> 50 misiones en Jungla y Bastión, campamentos, gran cordópteros, mensajes, fauna nueva, 20 brochetas saltarinas, peticiones de Nagi, 30 intercambios, reconocimiento de camaradas, utillaje Canyne, bellotas, intercambio de habilidades, souvenirs y 5 capas de rareza 10.</li>
+            <li><b>Cierre.</b> Consigue «Trofeo heroico». Sunbreak no cuenta para el platino de Rise, pero sí para el 100 % de logros de Steam/Xbox.</li>
+          </ol>
+        </section>
+      </div>
+      <div class="panel pad" style="margin-top:16px">
+        <div class="filters" style="padding:0;background:none;border:0;box-shadow:none">
+          <label class="grow">Buscar logro
+            <input id="gaw-q" type="search" placeholder="Nombre, requisito o descripción…" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+        <div class="chips" id="gaw-filters" role="group" aria-label="Filtrar logros">
+          <button class="chip" type="button" data-awfilter="all">Todos</button>
+          <button class="chip" type="button" data-awfilter="rise">Rise</button>
+          <button class="chip" type="button" data-awfilter="sunbreak">Sunbreak</button>
+          <button class="chip" type="button" data-awfilter="done">Conseguidos</button>
+          <button class="chip" type="button" data-awfilter="pending">Pendientes</button>
+        </div>
+        <p class="count" id="gaw-count" aria-live="polite"></p>
+        <div class="award-results" id="gaw-results"></div>
+        <div class="result-bar" id="gaw-morebar" style="display:none">
+          <span class="m" id="gaw-morelabel"></span>
+          <button class="btn" type="button" data-awmore>Mostrar más</button>
+        </div>
+        <p class="note">Requisitos recopilados de <a href="https://game8.co/games/Monster-Hunter-Rise/archives/329237" target="_blank" rel="noopener">Game8</a>,
+        <a href="https://www.thegamer.com/monster-hunter-rise-sunbreak-every-achievement-award-medal-list-guide/" target="_blank" rel="noopener">TheGamer</a>
+        y <a href="https://monsterhunterrise.wiki.fextralife.com/Trophy_and_Achievement_Guide" target="_blank" rel="noopener">Fextralife</a>;
+        nombres e iconos de <a href="http://mhrise.mhrice.info/misc/award.html" target="_blank" rel="noopener">MHRice</a>.
+        La lista corresponde a la versión 16.0.0; las condiciones que excluyen monstruos de actualizaciones lo indican.</p>
+      </div>`;
+    updateAwardProgress();
+    renderAwardResults();
+  }
+
+  function renderAwardResults() {
+    const box = $("#gaw-results");
+    if (!box) return;
+    const q = norm(awardState.q);
+    const list = guia.awards.filter((a) => awardMatchesFilter(a, awardState.filter) && (!q || a.text.includes(q)));
+    $$("#gaw-filters [data-awfilter]").forEach((b) => {
+      const on = b.dataset.awfilter === awardState.filter;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    const shown = list.slice(0, awardState.limit);
+    const count = $("#gaw-count");
+    if (count) count.innerHTML = `<b>${list.length}</b> logro${list.length === 1 ? "" : "s"}`;
+    box.innerHTML = shown.length
+      ? shown.map(awardCardHTML).join("")
+      : `<div class="empty">No hay logros para este filtro.</div>`;
+    const bar = $("#gaw-morebar");
+    if (bar) defaultMoreBar(bar, list.length, shown.length, "#gaw-morelabel");
+  }
+
   function ensureDataPanel(tab, panel) {
     if (panel.dataset.built === "1" || panel.dataset.loading === "1") return;
     if (guia) {
@@ -1718,11 +1877,12 @@
     else if (tab === "adornos") renderGuideAdornos(panel);
     else if (tab === "peticiones") renderGuidePeticiones(panel);
     else if (tab === "dangos") renderGuideDangos(panel);
+    else if (tab === "logros") renderGuideLogros(panel);
     else if (tab === "conseguir") renderGuideConseguir(panel);
   }
 
   function setGuideTab(tab, opts = {}) {
-    const tabs = ["monstruo", "captura", "peticiones", "armas", "objetos", "crafteo", "adornos", "dangos", "conseguir"];
+    const tabs = ["monstruo", "captura", "peticiones", "armas", "objetos", "crafteo", "adornos", "dangos", "logros", "conseguir"];
     if (!tabs.includes(tab)) tab = "monstruo";
     guideTab = tab;
     const v = $("#v-caza");
@@ -1733,7 +1893,7 @@
     if (panel) {
       if (tab === "captura" && panel.dataset.built !== "1") renderGuideCaptura(panel);
       else if (tab === "armas" && panel.dataset.built !== "1") renderGuideArmas(panel);
-      else if (["objetos", "crafteo", "adornos", "peticiones", "dangos", "conseguir"].includes(tab)) ensureDataPanel(tab, panel);
+      else if (["objetos", "crafteo", "adornos", "peticiones", "dangos", "logros", "conseguir"].includes(tab)) ensureDataPanel(tab, panel);
     }
     if (!opts.initial) window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1746,8 +1906,8 @@
         <div class="pagehead">
           <div class="seal-title"><span class="k">狩猟指南</span><h2>Guía de caza</h2></div>
           <p>Manual del cazador: cómo capturar monstruos, peticiones y misiones secundarias, cómo se juega cada arma,
-          para qué sirve cada objeto, recetas de fabricación, adornos, dangos y dónde conseguir cada material.
-          Además, la guía de arma y build por monstruo.</p>
+          para qué sirve cada objeto, recetas de fabricación, adornos, dangos, cómo obtener todos los logros y el platino,
+          y dónde conseguir cada material. Además, la guía de arma y build por monstruo.</p>
         </div>
         <nav class="gsubtabs" id="g-subtabs" aria-label="Secciones de la guía" role="tablist">
           <button class="gsubtab" data-gtab="monstruo" type="button" role="tab">Por monstruo</button>
@@ -1758,6 +1918,7 @@
           <button class="gsubtab" data-gtab="crafteo" type="button" role="tab">Crafteo</button>
           <button class="gsubtab" data-gtab="adornos" type="button" role="tab">Adornos</button>
           <button class="gsubtab" data-gtab="dangos" type="button" role="tab">Dangos</button>
+          <button class="gsubtab" data-gtab="logros" type="button" role="tab">Logros</button>
           <button class="gsubtab" data-gtab="conseguir" type="button" role="tab">Dónde conseguir</button>
         </nav>
         <div class="guide-panel" id="gp-monstruo" data-gpanel="monstruo">
@@ -1786,6 +1947,7 @@
         <div class="guide-panel" id="gp-crafteo" data-gpanel="crafteo"></div>
         <div class="guide-panel" id="gp-adornos" data-gpanel="adornos"></div>
         <div class="guide-panel" id="gp-dangos" data-gpanel="dangos"></div>
+        <div class="guide-panel" id="gp-logros" data-gpanel="logros"></div>
         <div class="guide-panel" id="gp-conseguir" data-gpanel="conseguir"></div>`;
       v.addEventListener("click", (e) => {
         const gtab = e.target.closest("[data-gtab]");
@@ -1913,9 +2075,40 @@
         if (dangoMore) {
           dangoState.limit += 24;
           renderDangoResults();
+          return;
+        }
+        const awFilter = e.target.closest("[data-awfilter]");
+        if (awFilter) {
+          awardState.filter = awFilter.dataset.awfilter;
+          awardState.limit = 24;
+          renderAwardResults();
+          return;
+        }
+        const awMore = e.target.closest("[data-awmore]");
+        if (awMore) {
+          awardState.limit += 24;
+          renderAwardResults();
+          return;
+        }
+        const awClear = e.target.closest("[data-awclear]");
+        if (awClear) {
+          if (confirm("¿Reiniciar todo el progreso de logros guardado en este navegador?")) {
+            awardDone = new Set();
+            store.set("codice.logros", []);
+            updateAwardProgress();
+            renderAwardResults();
+          }
         }
       });
       v.addEventListener("change", (e) => {
+        if (e.target.classList.contains("aw-check")) {
+          const id = Number(e.target.dataset.aw);
+          if (e.target.checked) awardDone.add(id); else awardDone.delete(id);
+          store.set("codice.logros", [...awardDone]);
+          updateAwardProgress();
+          renderAwardResults();
+          return;
+        }
         const m = monBySlug.get(guideSel);
         if (!m) return;
         if (e.target.id === "g-class") {
@@ -1964,6 +2157,10 @@
           dangoState.q = e.target.value;
           dangoState.limit = 24;
           renderDangoResults();
+        } else if (e.target.id === "gaw-q") {
+          awardState.q = e.target.value;
+          awardState.limit = 24;
+          renderAwardResults();
         }
       });
       guideChooseMonster(D.m.find(isLarge)?.slug || D.m[0].slug);
@@ -2358,10 +2555,11 @@
           <p>Los ${D.m.filter((m) => m.icon).length} iconos de monstruos, los iconos de objetos y 3 799 miniaturas de armas proceden de <a href="https://mhrise.kiranico.com/es/data/monsters?view=lg" target="_blank" rel="noopener">Kiranico</a>,
           la base de datos de <em>Monster Hunter Rise: Sunbreak</em>. Las 109 miniaturas de armas que faltan en Kiranico se tomaron de la
           <a href="https://monsterhunterrise.wiki.fextralife.com/" target="_blank" rel="noopener">wiki de Fextralife</a> y 17 de
-          <a href="https://game8.co/games/Monster-Hunter-Rise/" target="_blank" rel="noopener">Game8</a>. Se incluyen solo para ilustrar el códice.
+          <a href="https://game8.co/games/Monster-Hunter-Rise/" target="_blank" rel="noopener">Game8</a>. Los 100 iconos de logros proceden de
+          <a href="http://mhrise.mhrice.info/misc/award.html" target="_blank" rel="noopener">MHRice</a>. Se incluyen solo para ilustrar el códice.
           El fondo de la página es una ilustración de carga de <em>Monster Hunter Rise</em> y se usa únicamente como ambientación.
           Todos los derechos sobre los personajes, criaturas, imágenes y nombres son de <b>Capcom Co., Ltd.</b></p>
-          <p style="margin-top:10px">Monster Hunter® y Monster Hunter Rise: Sunbreak® son marcas de Capcom. Iconos © Capcom. Datos de monstruos, objetos e iconos: Kiranico; miniaturas de armas: Kiranico, Fextralife y Game8.</p>
+          <p style="margin-top:10px">Monster Hunter® y Monster Hunter Rise: Sunbreak® son marcas de Capcom. Iconos © Capcom. Datos de monstruos, objetos e iconos: Kiranico; miniaturas de armas: Kiranico, Fextralife y Game8; iconos de logros: MHRice.</p>
         </div>
         <div class="card">
           <h3>Datos del códice</h3>
@@ -2371,6 +2569,7 @@
           <p style="margin-top:10px">El manual de objetos, recetas, fuentes y adornos usa Kiranico (v16.0.0): 1764 objetos, 99 recetas de mezcla,
           243 adornos con sus habilidades y materiales, y sus usos y localizaciones. Los dangos y sus habilidades también salen de Kiranico.
           Las 85 peticiones y sus recompensas proceden de <a href="http://mhrise.mhrice.info/villager_request.html" target="_blank" rel="noopener">MHRice</a>.
+          Los 100 logros y sus requisitos se basan en guías de la comunidad (Game8, TheGamer y Fextralife); los nombres e iconos de premios son de MHRice.
           La sección de captura resume las mecánicas del juego con apoyo de guías de la comunidad (Game8 y Nintendo).</p>
           <p style="margin-top:10px">Las debilidades son orientativas: varían por rango y parte del cuerpo. Verifica siempre en Kiranico.</p>
         </div>
@@ -2386,7 +2585,8 @@
         <div class="card">
           <h3>Créditos de la comunidad</h3>
           <p>Título y estructura dedicados a la saga <em>Monster Hunter</em>. Agradecimientos a la comunidad de cazadores en español,
-          a Kiranico por mantener su base de datos accesible, a MHRice por los datos de las peticiones y a Fextralife y Game8 por las miniaturas de armas que faltaban.</p>
+          a Kiranico por mantener su base de datos accesible, a MHRice por los datos de las peticiones y los iconos de logros,
+          y a Fextralife y Game8 por las miniaturas de armas que faltaban y las guías de logros.</p>
         </div>
       </div>`;
   };
